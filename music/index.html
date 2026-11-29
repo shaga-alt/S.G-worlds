@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>SHAGA MUSIC</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#090909;
+ --panel:#181818;
+ --card:#242424;
+ --green:#1ed760;
+ --muted:#aaa;
+ --line:#303030;
+ --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+.top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#101010;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:1px}
+.brandmark{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#061108;font-size:23px;font-weight:950}
+.topright{display:flex;align-items:center;gap:10px}
+.search{width:min(38vw,400px);background:#242424;color:white;border:1px solid transparent;border-radius:25px;padding:12px 17px;outline:none}
+.search:focus{border-color:var(--green)}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 68px)}
+aside{padding:18px 12px;background:#101010;border-right:1px solid var(--line);position:sticky;top:68px;height:calc(100vh - 68px)}
+.navlabel{color:#888;font-size:11px;letter-spacing:1.5px;margin:22px 12px 8px}
+.navbtn{display:flex;align-items:center;gap:13px;width:100%;text-align:left;color:#bbb;background:transparent;padding:13px;border-radius:9px;margin:3px 0;font-weight:650;font-size:14px}
+.navbtn:hover,.navbtn.active{background:#242424;color:white}
+.navbtn.active{box-shadow:inset 3px 0 var(--green)}
+.navicon{font-size:21px;width:23px;text-align:center}
+main{padding:25px 28px 160px;min-width:0;max-width:1500px;width:100%;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 15px}
+.sectionhead h2{margin:0;font-size:23px}
+h1,h2,h3,p{overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{padding:11px 17px;border-radius:25px;background:var(--green);color:#061108;font-weight:800}
+.btn.secondary{background:#292929;color:white}
+.btn.red{background:#e8415b;color:white}
+.btn:hover{filter:brightness(1.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.music-card{min-width:0;padding:11px;border-radius:10px;background:transparent;cursor:pointer;transition:.18s}
+.music-card:hover{background:#202020}
+.art{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:#242424;display:block}
+.music-card h3{font-size:15px;margin:10px 0 4px}
+.music-card p{font-size:13px;color:var(--muted);margin:0}
+.music-card .card-meta{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.hero{min-height:220px;border-radius:17px;padding:27px;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(90deg,#163b2b,#171717 75%);margin-bottom:27px}
+.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 8px}
+.hero p{color:#ddd;margin:0}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.pill{padding:9px 17px;border-radius:25px;background:#292929;color:white}
+.pill.active{background:var(--green);color:#071009}
+.panel{background:var(--panel);border-radius:13px;padding:18px;margin:15px 0}
+.empty{padding:30px;text-align:center;border:1px dashed #444;border-radius:12px;color:var(--muted);grid-column:1/-1}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:#bbb}
+.field input,.field textarea,.field select{width:100%;background:#101010;color:white;border:1px solid #444;padding:12px;border-radius:9px;outline:none}
+.field textarea{min-height:120px}
+.notice{display:none;padding:12px;border-radius:9px;background:#183824;color:#b9f5c8;margin:12px 0;font-size:13px}
+.notice.error{background:#401d26;color:#ffc3cf}
+.artistrow{display:flex;gap:14px;align-items:center;background:#1d1d1d;padding:14px;border-radius:12px;margin:10px 0}
+.artistpic{width:65px;height:65px;border-radius:50%;object-fit:cover;background:#333}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.video-card{background:#1b1b1b;padding:10px;border-radius:12px}
+.video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:pointer}
+.video-card h3{font-size:14px;margin:10px 2px}
+.lyrics{white-space:pre-wrap;line-height:1.9;background:#101010;border-radius:10px;padding:18px;color:#eee}
+
+/* MINI PLAYER: hidden until a song is selected */
+.player{
+ position:fixed;bottom:0;left:0;right:0;z-index:12;
+ background:#242424;border-top:1px solid #444;
+ display:none;grid-template-columns:minmax(150px,1fr) auto;
+ align-items:center;gap:12px;padding:9px 18px;
+}
+.player.visible{display:grid}
+.now{display:flex;align-items:center;gap:11px;min-width:0;cursor:pointer}
+.now img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:#333}
+.nowtext{min-width:0}
+.now strong,.now span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now strong{font-size:14px}
+.now span{font-size:12px;color:#bbb;margin-top:3px}
+.mini-actions{display:flex;align-items:center;gap:12px}
+.mini-actions button{background:transparent;color:white;font-size:23px}
+.mini-actions .mini-play{width:38px;height:38px;border-radius:50%;background:white;color:black;font-size:17px}
+.mini-progress{height:3px;background:#555;position:absolute;left:0;right:0;top:0}
+.mini-progress span{display:block;height:100%;width:0;background:var(--green)}
+
+/* FULL SCREEN AUDIO PLAYER */
+.fullplayer{display:none;position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#505050,#242424 50%,#090909);padding:20px;overflow-y:auto}
+.fullplayer.open{display:flex;flex-direction:column}
+.fulltop{display:flex;align-items:center;justify-content:space-between}
+.fulltop button,.fullbottom button{background:transparent;color:white;font-size:23px}
+.fulltop small{color:#ddd;text-align:center}
+.fullart{width:min(78vw,420px);aspect-ratio:1;object-fit:cover;border-radius:9px;display:block;margin:55px auto 30px;box-shadow:0 15px 45px #0007}
+.fullsong{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fullsong h2{font-size:25px;margin:0 0 5px}
+.fullsong p{margin:0;color:#ddd}
+.fullsong button{background:transparent;color:white;font-size:28px}
+.fullprogress{margin:28px 0 20px}
+.fullprogress input{width:100%;accent-color:white}
+.times{display:flex;justify-content:space-between;color:#ddd;font-size:12px}
+.fullcontrols{display:flex;align-items:center;justify-content:space-between;margin:22px 0}
+.fullcontrols button{background:transparent;color:white;font-size:24px}
+.fullcontrols .bigplay{background:white;color:black;width:66px;height:66px;border-radius:50%;font-size:27px}
+.fullbottom{display:flex;justify-content:space-between;margin-top:auto;padding:20px 0}
+.fullbottom button{font-size:18px}
+.active-control{color:var(--green)!important}
+
+/* YOUTUBE PLAYER */
+.video-modal{display:none;position:fixed;inset:0;z-index:40;background:#000;align-items:center;justify-content:center;flex-direction:column;padding:15px}
+.video-modal.open{display:flex}
+.video-modal iframe{width:min(100%,950px);aspect-ratio:16/9;border:0;border-radius:10px}
+.video-modal button{align-self:flex-end;background:#222;color:white;padding:12px 18px;border-radius:25px;margin-bottom:12px}
+
+/* MOBILE */
+.mobilebar{display:none}
+@media(max-width:800px){
+ .layout{display:block}
+ aside{display:none}
+ .top{height:60px;padding:0 12px}
+ .brand{font-size:16px}
+ .brandmark{width:34px;height:34px}
+ .topright .search{width:37vw;padding:10px 12px}
+ .topright .accountbtn{display:none}
+ main{padding:13px 12px 170px}
+ .hero{min-height:165px;padding:19px}
+ .sectionhead{margin:22px 0 12px}
+ .sectionhead h2{font-size:20px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .music-card{padding:7px}
+ .music-card h3{font-size:14px}
+ .video-grid{grid-template-columns:1fr}
+ .formgrid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .player{bottom:65px;left:8px;right:8px;border-radius:9px;padding:7px 9px;grid-template-columns:1fr auto;gap:5px}
+ .now img{width:42px;height:42px}
+ .mini-actions{gap:9px}
+ .mini-actions button{font-size:21px}
+ .mini-actions .mini-play{width:34px;height:34px}
+ .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;height:65px;background:#080808;border-top:1px solid #252525;z-index:11;justify-content:space-around;align-items:center}
+ .mobilebar button{flex:1;background:transparent;color:#aaa;font-size:10px;padding:5px 0}
+ .mobilebar button span{display:block;font-size:22px;margin-bottom:3px}
+ .mobilebar button.active{color:white}
+ .fullplayer{padding:17px}
+ .fullart{width:min(82vw,390px);margin:45px auto 28px}
+ .fullsong h2{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+<header class="top">
+ <div class="brand"><div class="brandmark">S</div><span>SHAGA MUSIC</span></div>
+ <div class="topright">
+  <input id="globalSearch" class="search" placeholder="Search music..." oninput="searchEverywhere(this.value)">
+  <button class="btn secondary accountbtn" onclick="showPage('account')">Account</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <div class="navlabel">DISCOVER</div>
+ <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="navicon">⌂</span>Home</button>
+ <button class="navbtn" data-page="discover" onclick="showPage('discover')"><span class="navicon">⌕</span>Search</button>
+ <button class="navbtn" data-page="artists" onclick="showPage('artists')"><span class="navicon">♬</span>Artists</button>
+ <button class="navbtn" data-page="albums" onclick="showPage('albums')"><span class="navicon">▣</span>Albums</button>
+ <button class="navbtn" data-page="videos" onclick="showPage('videos')"><span class="navicon">▷</span>YouTube</button>
+ <div class="navlabel">YOUR MUSIC</div>
+ <button class="navbtn" data-page="library" onclick="showPage('library')"><span class="navicon">▤</span>Your Library</button>
+ <button class="navbtn" data-page="favourites" onclick="showPage('favourites')"><span class="navicon">♥</span>Liked Songs</button>
+ <button class="navbtn" data-page="playlists" onclick="showPage('playlists')"><span class="navicon">☷</span>Playlists</button>
+ <button class="navbtn" data-page="dj" onclick="showPage('dj')"><span class="navicon">✦</span>SHAGA DJ</button>
+ <div class="navlabel">CREATE</div>
+ <button class="navbtn" data-page="studio" onclick="showPage('studio')"><span class="navicon">＋</span>Studio</button>
+ <button class="navbtn" data-page="lyrics" onclick="showPage('lyrics')"><span class="navicon">≡</span>Lyrics</button>
+ <button class="navbtn" data-page="premium" onclick="showPage('premium')"><span class="navicon">◇</span>Premium</button>
+ <button class="navbtn" data-page="account" onclick="showPage('account')"><span class="navicon">●</span>Account</button>
+</aside>
+
+<main>
+<section id="home" class="page active">
+ <div class="pills">
+  <button class="pill active">All</button>
+  <button class="pill" onclick="showPage('discover')">Music</button>
+  <button class="pill" onclick="showPage('videos')">YouTube</button>
+  <button class="pill" onclick="showPage('artists')">Artists</button>
+ </div>
+ <div class="hero"><h1>Good music. Every moment.</h1><p>Discover songs, artists, albums and videos on SHAGA MUSIC.</p></div>
+ <div class="sectionhead"><h2>Recently added</h2><button class="btn secondary" onclick="showPage('discover')">See all</button></div>
+ <div id="recentSongs" class="grid"></div>
+ <div class="sectionhead"><h2>Your top picks</h2></div>
+ <div id="homeFavs" class="grid"></div>
+ <div class="sectionhead"><h2>Explore YouTube</h2><button class="btn secondary" onclick="showPage('videos')">See all</button></div>
+ <div id="homeVideos" class="video-grid"></div>
+</section>
+
+<section id="discover" class="page">
+ <div class="sectionhead"><h2>Search</h2></div>
+ <input class="search" style="width:100%;padding:15px" placeholder="What do you want to listen to?" oninput="renderSearch(this.value)">
+ <div class="pills">
+  <button class="pill active" onclick="renderSearch('')">All music</button>
+  <button class="pill" onclick="showPage('artists')">Artists</button>
+  <button class="pill" onclick="showPage('albums')">Albums</button>
+  <button class="pill" onclick="showPage('videos')">YouTube</button>
+ </div>
+ <div id="searchResults" class="grid"></div>
+</section>
+
+<section id="artists" class="page"><div class="sectionhead"><h2>Artists</h2></div><div id="artistList"></div></section>
+<section id="albums" class="page"><div class="sectionhead"><h2>Albums & releases</h2></div><div id="albumList" class="grid"></div></section>
+
+<section id="videos" class="page">
+ <div class="sectionhead"><h2>YouTube</h2><button class="btn" onclick="addVideo()">＋ Add video</button></div>
+ <p class="muted small">Add a YouTube video link to build your SHAGA video collection.</p>
+ <div class="field" style="max-width:600px;margin:15px 0">
+  <input id="youtubeSearch" placeholder="Search YouTube videos">
+  <button class="btn secondary" onclick="searchYoutube()">Search YouTube</button>
+ </div>
+ <div id="videoGrid" class="video-grid"></div>
+</section>
+
+<section id="library" class="page">
+ <div class="sectionhead"><h2>Your Library</h2><button class="btn secondary" onclick="showPage('playlists')">＋ Create</button></div>
+ <div class="pills">
+  <button class="pill active" onclick="renderLibrary('all')">All</button>
+  <button class="pill" onclick="renderLibrary('songs')">My uploads</button>
+  <button class="pill" onclick="showPage('playlists')">Playlists</button>
+  <button class="pill" onclick="showPage('favourites')">Liked songs</button>
+ </div>
+ <div id="librarySongs" class="grid"></div>
+</section>
+
+<section id="favourites" class="page"><div class="sectionhead"><h2>Liked Songs ♥</h2></div><div id="favSongs" class="grid"></div></section>
+
+<section id="playlists" class="page">
+ <div class="sectionhead"><h2>Your playlists</h2><button class="btn" onclick="createPlaylist()">＋ Create playlist</button></div>
+ <div id="playlistList"></div>
+</section>
+
+<section id="dj" class="page">
+ <div class="sectionhead"><h2>SHAGA DJ</h2></div>
+ <div class="panel">
+  <h3>Choose your mix</h3><p class="muted">Explore music from your SHAGA catalogue.</p>
+  <div class="pills"><button class="pill" onclick="djMix('all')">All sounds</button><button class="pill" onclick="djMix('new')">New music</button></div>
+  <div id="djResults" class="grid"></div>
+ </div>
+</section>
+
+<section id="studio" class="page">
+ <div class="sectionhead"><h2>Artist Studio</h2></div>
+ <div id="studioNotice" class="notice"></div>
+ <div class="panel">
+  <h3>Upload your music</h3><p class="muted small">Upload audio you created or have permission to distribute.</p>
+  <div class="formgrid">
+   <div class="field"><label>Song title</label><input id="upTitle" placeholder="Track title"></div>
+   <div class="field"><label>Artist name</label><input id="upArtist" placeholder="Artist name"></div>
+   <div class="field"><label>Audio file</label><input id="upAudio" type="file" accept="audio/*"></div>
+   <div class="field"><label>Artwork</label><input id="upArt" type="file" accept="image/*"></div>
+   <div class="field full"><button class="btn" onclick="uploadSong()">Upload track</button></div>
+  </div>
+ </div>
+ <div class="panel"><h3>Your uploads</h3><div id="myUploads" class="grid"></div></div>
+</section>
+
+<section id="lyrics" class="page">
+ <div class="sectionhead"><h2>Lyrics</h2></div>
+ <div class="panel">
+  <div class="field"><label>Select a song</label><select id="lyricSong" onchange="showLyrics()"><option value="">Choose a song</option></select></div>
+  <div id="lyricsDisplay" class="lyrics" style="margin-top:15px">Select a song to view available lyrics.</div>
+  <div id="lyricsEditor" style="margin-top:15px"></div>
+ </div>
+</section>
+
+<section id="account" class="page">
+ <div class="sectionhead"><h2>Your account</h2></div>
+ <div class="panel" style="max-width:500px;margin:auto">
+  <div id="accountStatus" class="notice"></div>
+  <div id="authForms">
+   <div class="pills"><button class="pill active" onclick="authMode('login')">Log in</button><button class="pill" onclick="authMode('signup')">Create account</button></div>
+   <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="you@example.com"></div>
+   <div class="field" style="margin-top:12px"><label>Password</label><input id="authPassword" type="password" placeholder="At least 6 characters"></div>
+   <button class="btn" style="width:100%;margin-top:15px" id="authSubmit" onclick="submitAuth()">Log in</button>
+  </div>
+  <div id="loggedIn" style="display:none"><h3 id="userEmail"></h3><p class="muted" id="userRole"></p><button class="btn red" onclick="logout()">Log out</button></div>
+ </div>
+</section>
+
+<section id="premium" class="page">
+ <div class="sectionhead"><h2>SHAGA Premium</h2></div>
+ <div class="hero"><h1>More music. More freedom.</h1><p>Discover the future of listening with SHAGA Premium.</p></div>
+ <div class="panel">
+  <h3>Why join Premium?</h3><p>♫ An enhanced listening experience</p><p>♡ Your personal music collection</p><p>▣ Expanded playlists and discovery</p>
+  <p class="muted small">Premium payments are not active yet. No payment will be taken here.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<nav class="mobilebar">
+ <button data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button>
+ <button data-page="discover" onclick="showPage('discover')"><span>⌕</span>Search</button>
+ <button data-page="library" onclick="showPage('library')"><span>▤</span>Library</button>
+ <button data-page="premium" onclick="showPage('premium')"><span>◉</span>Premium</button>
+ <button data-page="studio" onclick="showPage('studio')"><span>＋</span>Create</button>
+ <button data-page="account" onclick="showPage('account')"><span>●</span>Account</button>
+</nav>
+
+<!-- MINI PLAYER: appears after a song is selected -->
+<div class="player" id="miniPlayer">
+ <div class="mini-progress"><span id="miniProgress"></span></div>
+ <div class="now" onclick="openFullPlayer()">
+  <img id="playerArt" src="" alt="">
+  <div class="nowtext"><strong id="playerTitle"></strong><span id="playerArtist">SHAGA MUSIC</span></div>
+ </div>
+ <div class="mini-actions">
+  <button onclick="toggleFavouriteCurrent()" title="Like">♡</button>
+  <button class="mini-play" id="playPause" onclick="togglePlay()">▶</button>
+ </div>
+</div>
+
+<!-- FULL SCREEN AUDIO PLAYER -->
+<div class="fullplayer" id="fullPlayer">
+ <div class="fulltop"><button onclick="closeFullPlayer()">⌄</button><small>NOW PLAYING<br><b>SHAGA MUSIC</b></small><button onclick="closeFullPlayer()">⋮</button></div>
+ <img id="fullArt" class="fullart" src="" alt="Album artwork">
+ <div class="fullsong">
+  <div><h2 id="fullTitle">Song title</h2><p id="fullArtist">Artist</p></div>
+  <button onclick="toggleFavouriteCurrent()">♡</button>
+ </div>
+ <div class="fullprogress">
+  <input id="fullProgress" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)">
+  <div class="times"><span id="fullCurrent">0:00</span><span id="fullDuration">0:00</span></div>
+ </div>
+ <div class="fullcontrols">
+  <button id="shuffleButton" onclick="toggleShuffle()">⤨</button><button onclick="previousSong()">|◀</button>
+  <button class="bigplay" id="fullPlayPause" onclick="togglePlay()">▶</button><button onclick="nextSong()">▶|</button>
+  <button id="repeatButton" onclick="toggleRepeat()">↻</button>
+ </div>
+ <div class="fullbottom"><button onclick="showPage('lyrics');closeFullPlayer()">≡ Lyrics</button><button onclick="showPage('playlists');closeFullPlayer()">☷ Queue / Playlists</button></div>
+</div>
+
+<!-- YOUTUBE VIDEO PLAYER -->
+<div class="video-modal" id="videoModal">
+ <button onclick="closeVideo()">✕ Close video</button>
+ <iframe id="youtubeFrame" src="" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const SUPABASE_URL="https://qppzalgmxewuddxblmlz.supabase.co";
+const SUPABASE_KEY="sb_publishable_BKsfvK3UfjqtvRptaghGGA_sdELamOp";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const audio=document.getElementById("audio");
+let songs=[],user=null,profile=null,currentIndex=-1;
+let shuffle=false,repeat=false,authAction="login";
+let favourites=JSON.parse(localStorage.getItem("shaga_favourites")||"[]");
+let playlists=JSON.parse(localStorage.getItem("shaga_playlists")||"[]");
+let videos=JSON.parse(localStorage.getItem("shaga_videos")||"[]");
+
+const placeholder="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#242424"/><text x="50%" y="55%" font-size="85" text-anchor="middle" fill="#1ed760">♫</text></svg>'
+);
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function notice(id,msg,error=false){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.textContent=msg;el.className="notice"+(error?" error":"");el.style.display="block";
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".navbtn,.mobilebar button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="account")renderAccount();
+ if(id==="studio")renderUploads();
+ if(id==="lyrics")fillLyricSelect();
+ if(id==="playlists")renderPlaylists();
+ if(id==="videos")renderVideos();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function card(song){
+ const art=song.artwork_url||song.cover_url||placeholder;
+ const liked=favourites.includes(String(song.id));
+ return `<article class="music-card" onclick='playSong(${JSON.stringify(String(song.id))})'>
+  <img class="art" src="${safe(art)}" onerror="this.src=placeholder" alt="">
+  <h3>${safe(song.title)}</h3>
+  <div class="card-meta"><p>${safe(song.artist||"Unknown artist")}</p><span style="color:${liked?"#1ed760":"#aaa"}">${liked?"♥":""}</span></div>
+ </article>`;
+}
+function renderGrid(id,list,message="No music to show yet."){
+ const el=document.getElementById(id);if(!el)return;
+ el.innerHTML=list.length?list.map(card).join():`<div class="empty">${message}</div>`;
+}
+async function loadSongs(){
+ const {data,error}=await db.from("songs").select("*").order("created_at",{ascending:false});
+ if(error){console.error(error);renderGrid("recentSongs",[],"Could not load songs. Check Supabase permissions.");return;}
+ songs=(data||[]).map(s=>({...s,artwork_url:s.artwork_url||s.cover_url||""}));
+ renderAll();
+}
+function renderAll(){
+ renderGrid("recentSongs",songs.slice(0,12));
+ renderGrid("homeFavs",songs.filter(s=>favourites.includes(String(s.id))).slice(0,8));
+ renderGrid("searchResults",songs);
+ renderGrid("librarySongs",songs.filter(s=>user&&String(s.owner_id)===String(user.id)));
+ renderGrid("favSongs",songs.filter(s=>favourites.includes(String(s.id))));
+ renderUploads();fillLyricSelect();renderVideos();renderHomeVideos();
+}
+function renderSearch(q){
+ q=(q||"").toLowerCase().trim();
+ const list=songs.filter(s=>(s.title||"").toLowerCase().includes(q)||(s.artist||"").toLowerCase().includes(q));
+ renderGrid("searchResults",list,q?"No matching songs found.":"No music available yet.");
+}
+function searchEverywhere(q){showPage("discover");renderSearch(q)}
+function renderLibrary(mode){
+ if(mode==="songs")renderGrid("librarySongs",songs.filter(s=>user&&String(s.owner_id)===String(user.id)));
+ else renderGrid("librarySongs",songs.filter(s=>user&&String(s.owner_id)===String(user.id)));
+}
+
+/* PLAYBACK */
+function playSong(id){
+ const index=songs.findIndex(s=>String(s.id)===String(id));
+ if(index<0)return;
+ currentIndex=index;
+
+ // Show the mini-player only after a song has been selected.
+ document.getElementById("miniPlayer").classList.add("visible");
+
+ const s=songs[index];
+ audio.src=s.file_url;
+ document.getElementById("playerTitle").textContent=s.title;
+ document.getElementById("playerArtist").textContent=s.artist||"Unknown artist";
+ document.getElementById("playerArt").src=s.artwork_url||placeholder;
+ document.getElementById("fullTitle").textContent=s.title;
+ document.getElementById("fullArtist").textContent=s.artist||"Unknown artist";
+ document.getElementById("fullArt").src=s.artwork_url||placeholder;
+ openFullPlayer();
+ audio.play().then(updatePlayButtons).catch(()=>{
+  updatePlayButtons();
+  alert("This track could not play. Check that its audio file is publicly accessible.");
+ });
+}
+function openFullPlayer(){if(currentIndex<0)return;document.getElementById("fullPlayer").classList.add("open")}
+function closeFullPlayer(){document.getElementById("fullPlayer").classList.remove("open")}
+function togglePlay(){
+ if(!audio.src){if(songs.length)playSong(songs[0].id);return}
+ if(audio.paused)audio.play().then(updatePlayButtons);
+ else{audio.pause();updatePlayButtons()}
+}
+function updatePlayButtons(){
+ const playing=!audio.paused;
+ document.getElementById("playPause").textContent=playing?"Ⅱ":"▶";
+ document.getElementById("fullPlayPause").textContent=playing?"Ⅱ":"▶";
+}
+function nextSong(){
+ if(!songs.length)return;
+ const i=shuffle?Math.floor(Math.random()*songs.length):(currentIndex+1)%songs.length;
+ playSong(songs[i].id);
+}
+function previousSong(){
+ if(!songs.length)return;
+ if(audio.currentTime>3){audio.currentTime=0;return}
+ const i=(currentIndex-1+songs.length)%songs.length;playSong(songs[i].id);
+}
+function toggleShuffle(){shuffle=!shuffle;document.getElementById("shuffleButton").classList.toggle("active-control",shuffle)}
+function toggleRepeat(){repeat=!repeat;document.getElementById("repeatButton").classList.toggle("active-control",repeat)}
+function fmt(n){if(!isFinite(n))return"0:00";return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0")}
+function seekAudio(v){if(audio.duration)audio.currentTime=audio.duration*Number(v)/100}
+audio.addEventListener("timeupdate",()=>{
+ if(!audio.duration)return;
+ const percent=audio.currentTime/audio.duration*100;
+ document.getElementById("fullProgress").value=percent;
+ document.getElementById("miniProgress").style.width=percent+"%";
+ document.getElementById("fullCurrent").textContent=fmt(audio.currentTime);
+ document.getElementById("fullDuration").textContent=fmt(audio.duration);
+});
+audio.addEventListener("ended",()=>{if(repeat)audio.play();else nextSong()});
+audio.addEventListener("play",updatePlayButtons);
+audio.addEventListener("pause",updatePlayButtons);
+
+/* FAVOURITES */
+function toggleFavourite(id){
+ id=String(id);favourites=favourites.includes(id)?favourites.filter(x=>x!==id):[...favourites,id];
+ localStorage.setItem("shaga_favourites",JSON.stringify(favourites));renderAll();
+}
+function toggleFavouriteCurrent(){if(currentIndex<0)return;toggleFavourite(songs[currentIndex].id)}
+
+/* PLAYLISTS */
+function createPlaylist(){
+ const name=prompt("What would you like to name your playlist?");
+ if(!name||!name.trim())return;
+ playlists.push({id:Date.now(),name:name.trim(),ids:[]});savePlaylists();
+}
+function savePlaylists(){localStorage.setItem("shaga_playlists",JSON.stringify(playlists));renderPlaylists()}
+function renderPlaylists(){
+ const el=document.getElementById("playlistList");if(!el)return;
+ el.innerHTML=playlists.length?playlists.map(p=>`
+  <div class="panel">
+   <div class="sectionhead"><h3>${safe(p.name)}</h3><button class="btn secondary" onclick="addToPlaylist(${p.id})">＋ Add playing song</button></div>
+   <div class="grid">${songs.filter(s=>(p.ids||[]).includes(String(s.id))).map(card).join("")||'<p class="muted small">No songs in this playlist yet.</p>'}</div>
+   <button class="btn red" onclick="deletePlaylist(${p.id})">Delete playlist</button>
+  </div>`).join():'<div class="empty">Create your first playlist.</div>';
+}
+function addToPlaylist(id){
+ if(currentIndex<0){alert("Play a song first.");return}
+ const p=playlists.find(x=>x.id===id);
+ if(p){p.ids=p.ids||[];const songId=String(songs[currentIndex].id);if(!p.ids.includes(songId))p.ids.push(songId)}
+ savePlaylists();
+}
+function deletePlaylist(id){playlists=playlists.filter(p=>p.id!==id);savePlaylists()}
+function djMix(mode){
+ const list=mode==="new"?songs.slice(0,10):songs;renderGrid("djResults",list,"Upload music to build your mix.");
+ if(list.length)playSong(list[0].id);
+}
+
+/* YOUTUBE */
+function getYoutubeId(url){
+ const match=String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+ return match?match[1]:null;
+}
+function addVideo(){
+ const url=prompt("Paste a YouTube video URL");if(!url)return;
+ const id=getYoutubeId(url);if(!id){alert("Please enter a valid YouTube video link.");return}
+ const title=prompt("Enter the video title (optional)")||"YouTube video";
+ if(videos.some(v=>v.id===id)){alert("This video is already in your collection.");return}
+ videos.push({id,title});localStorage.setItem("shaga_videos",JSON.stringify(videos));renderVideos();renderHomeVideos();
+}
+function playVideo(id){
+ document.getElementById("youtubeFrame").src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";
+ document.getElementById("videoModal").classList.add("open");
+}
+function closeVideo(){document.getElementById("youtubeFrame").src="";document.getElementById("videoModal").classList.remove("open")}
+function renderVideos(){
+ const el=document.getElementById("videoGrid");if(!el)return;
+ el.innerHTML=videos.map((v,i)=>`
+  <div class="video-card">
+   <img src="https://img.youtube.com/vi/${safe(v.id)}/hqdefault.jpg" onclick='playVideo(${JSON.stringify(v.id)})' alt="">
+   <h3>${safe(v.title)}</h3>
+   <button class="btn secondary" onclick='playVideo(${JSON.stringify(v.id)})'>▶ Watch video</button>
+   <button class="btn red" onclick="removeVideo(${i})">Remove</button>
+  </div>`).join("")||'<div class="empty">Add YouTube videos to create your collection.</div>';
+}
+function renderHomeVideos(){
+ const el=document.getElementById("homeVideos");if(!el)return;
+ el.innerHTML=videos.slice(0,4).map(v=>`
+  <div class="video-card"><img src="https://img.youtube.com/vi/${safe(v.id)}/hqdefault.jpg" onclick='playVideo(${JSON.stringify(v.id)})' alt=""><h3>${safe(v.title)}</h3></div>
+ `).join("")||'<div class="empty">Your YouTube videos will appear here.</div>';
+}
+function removeVideo(i){videos.splice(i,1);localStorage.setItem("shaga_videos",JSON.stringify(videos));renderVideos();renderHomeVideos()}
+function searchYoutube(){
+ const q=document.getElementById("youtubeSearch").value.trim();if(!q)return;
+ window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank");
+}
+
+/* ACCOUNT */
+function authMode(mode){
+ authAction=mode;document.getElementById("authSubmit").textContent=mode==="login"?"Log in":"Create account";
+}
+async function submitAuth(){
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ if(!email||!password){notice("accountStatus","Enter your email and password.",true);return}
+ const result=authAction==="signup"?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+ if(result.error){notice("accountStatus",result.error.message,true);return}
+ if(authAction==="signup"&&!result.data.session){notice("accountStatus","Account created. Check your email to confirm it, then log in.");return}
+ user=result.data.user;await loadProfile();renderAccount();await loadSongs();
+}
+async function logout(){await db.auth.signOut();user=null;profile=null;renderAccount();renderAll()}
+async function loadProfile(){
+ if(!user)return;
+ const {data}=await db.from("profiles").select("display_name,role").eq("id",user.id).maybeSingle();
+ profile=data||{role:"listener"};
+}
+function renderAccount(){
+ const logged=!!user;
+ document.getElementById("authForms").style.display=logged?"none":"block";
+ document.getElementById("loggedIn").style.display=logged?"block":"none";
+ if(logged){document.getElementById("userEmail").textContent=user.email;document.getElementById("userRole").textContent="Account role: "+(profile?.role||"listener")}
+}
+
+/* UPLOADS */
+async function uploadSong(){
+ if(!user){notice("studioNotice","Please log in before uploading.",true);return}
+ const title=document.getElementById("upTitle").value.trim();
+ const artist=document.getElementById("upArtist").value.trim();
+ const file=document.getElementById("upAudio").files[0];
+ const art=document.getElementById("upArt").files[0];
+ if(!title||!file){notice("studioNotice","Add a title and select an audio file.",true);return}
+ if(!file.type.startsWith("audio/")){notice("studioNotice","Choose an audio file.",true);return}
+ try{
+  const ext=(file.name.split(".").pop()||"mp3").replace(/[^a-zA-Z0-9]/g,"");
+  const path=user.id+"/"+crypto.randomUUID()+"."+ext;
+  const up=await db.storage.from("music").upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error)throw up.error;
+  const fileUrl=db.storage.from("music").getPublicUrl(path).data.publicUrl;
+  let artworkUrl=null;
+  if(art){
+   const artExt=(art.name.split(".").pop()||"jpg").replace(/[^a-zA-Z0-9]/g,"");
+   const artPath=user.id+"/art-"+crypto.randomUUID()+"."+artExt;
+   const au=await db.storage.from("music").upload(artPath,art,{upsert:false});
+   if(au.error)throw au.error;
+   artworkUrl=db.storage.from("music").getPublicUrl(artPath).data.publicUrl;
+  }
+  const ins=await db.from("songs").insert({title,artist:artist||user.email,file_url:fileUrl,storage_path:path,owner_id:user.id,...(artworkUrl?{artwork_url:artworkUrl}:{})});
+  if(ins.error)throw ins.error;
+  notice("studioNotice","Your track was uploaded successfully.");
+  document.getElementById("upTitle").value="";
+  document.getElementById("upArtist").value="";
+  document.getElementById("upAudio").value="";
+  document.getElementById("upArt").value="";
+  await loadSongs();
+ }catch(e){notice("studioNotice",e.message||"Upload failed. Check Supabase storage policies.",true)}
+}
+function renderUploads(){
+ const el=document.getElementById("myUploads");if(!el)return;
+ const mine=songs.filter(s=>user&&String(s.owner_id)===String(user.id));
+ el.innerHTML=mine.length?mine.map(s=>`
+  <div class="music-card">
+   <img class="art" src="${safe(s.artwork_url||placeholder)}">
+   <h3>${safe(s.title)}</h3><p>${safe(s.artist||"")}</p>
+   <button class="btn red" style="margin-top:10px" onclick='deleteSong(${JSON.stringify(String(s.id))})'>Delete</button>
+  </div>`).join():'<div class="empty">Your uploaded tracks will appear here.</div>';
+}
+async function deleteSong(id){
+ const s=songs.find(x=>String(x.id)===String(id));
+ if(!s||!user||String(s.owner_id)!==String(user.id)){alert("You can only delete your own uploads.");return}
+ if(!confirm("Delete this track?"))return;
+ const {error}=await db.from("songs").delete().eq("id",id);
+ if(error){alert(error.message);return}
+ if(s.storage_path)await db.storage.from("music").remove([s.storage_path]);
+ await loadSongs();
+}
+
+/* LYRICS */
+function fillLyricSelect(){
+ const el=document.getElementById("lyricSong");if(!el)return;
+ const current=el.value;
+ el.innerHTML='<option value="">Choose a song</option>'+songs.map(s=>`<option value="${safe(s.id)}">${safe(s.title)} — ${safe(s.artist||"")}</option>`).join("");
+ el.value=current;
+}
+async function showLyrics(){
+ const id=document.getElementById("lyricSong").value;
+ const display=document.getElementById("lyricsDisplay");
+ const editor=document.getElementById("lyricsEditor");editor.innerHTML="";
+ if(!id){display.textContent="Select a song to view available lyrics.";return}
+ const {data,error}=await db.from("lyrics").select("content").eq("song_id",id).maybeSingle();
+ display.textContent=error?"Lyrics are not available yet.":(data?.content||"No lyrics have been added for this song.");
+ if(user&&["artist","admin"].includes(profile?.role)){
+  editor.innerHTML=`<div class="field"><label>Edit official lyrics</label><textarea id="lyricsText">${safe(data?.content||"")}</textarea></div><button class="btn" style="margin-top:10px" onclick="saveLyrics()">Save lyrics</button>`;
+ }
+}
+async function saveLyrics(){
+ if(!user)return;
+ const id=document.getElementById("lyricSong").value;
+ const content=document.getElementById("lyricsText").value;
+ const {error}=await db.from("lyrics").upsert({song_id:id,content,updated_by:user.id},{onConflict:"song_id"});
+ if(error){alert(error.message);return}
+ await showLyrics();alert("Lyrics saved.");
+}
+
+/* ARTISTS AND ALBUMS */
+async function loadArtists(){
+ const el=document.getElementById("artistList");
+ const {data,error}=await db.from("artists").select("id,stage_name,bio,avatar_url,verified").order("stage_name");
+ if(error||!data?.length){el.innerHTML='<div class="empty">Artist profiles will appear here when approved profiles are added.</div>';return}
+ el.innerHTML=data.map(a=>`
+  <div class="artistrow">
+   <img class="artistpic" src="${safe(a.avatar_url||placeholder)}">
+   <div><strong>${safe(a.stage_name)} ${a.verified?"✓":""}</strong><p class="muted small">${safe(a.bio||"Artist profile")}</p></div>
+  </div>`).join("");
+}
+async function loadAlbums(){
+ const el=document.getElementById("albumList");
+ const {data,error}=await db.from("albums").select("id,title,artist_name,artwork_url").order("created_at",{ascending:false});
+ if(error||!data?.length){el.innerHTML='<div class="empty">No albums published yet.</div>';return}
+ el.innerHTML=data.map(a=>`
+  <div class="music-card"><img class="art" src="${safe(a.artwork_url||placeholder)}"><h3>${safe(a.title)}</h3><p>${safe(a.artist_name||"Artist")}</p></div>
+ `).join("");
+}
+async function init(){
+ const {data}=await db.auth.getSession();
+ user=data.session?.user||null;
+ if(user)await loadProfile();
+ renderAccount();renderPlaylists();renderVideos();
+ await loadSongs();await loadArtists();await loadAlbums();
+}
+init();
+</script>
+</body>
+</html>
