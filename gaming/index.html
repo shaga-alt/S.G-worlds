@@ -1,0 +1,747 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10161d">
+<title>SG KICK-UP | Sports Network</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--bg:#10161d;
+--surface:#171f28;
+--surface2:#202b36;
+--surface3:#263442;
+--line:#2b3947;
+--text:#edf2f7;
+--muted:#91a0af;
+--accent:#35b879;
+--accent-soft:rgba(53,184,121,.13);
+--red:#ef6262;
+--blue:#69a9e8;
+}
+[data-theme="light"]{
+--bg:#f2f5f8;
+--surface:#fff;
+--surface2:#f5f7f9;
+--surface3:#e9eef2;
+--line:#dfe5eb;
+--text:#17212b;
+--muted:#657484;
+--accent:#168b58;
+--accent-soft:rgba(22,139,88,.1);
+--red:#d84e4e;
+--blue:#397ebd;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font:13px/1.5 Inter,Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.desktop-sidebar{
+position:fixed;
+inset:0 auto 0 0;
+width:72px;
+z-index:50;
+background:var(--surface);
+border-right:1px solid var(--line);
+display:flex;
+flex-direction:column;
+align-items:center;
+padding:15px 8px;
+gap:12px;
+}
+.brand-mark{
+width:42px;height:42px;
+border-radius:13px;
+background:var(--accent);
+display:grid;place-items:center;
+color:#071b12;
+font-size:19px;font-weight:950;
+}
+.brand-mini{
+font-size:8px;font-weight:900;
+text-align:center;line-height:1.4;
+}
+.brand-mini span{display:block;color:var(--accent)}
+.side-nav{
+width:100%;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:5px;
+overflow-y:auto;
+flex:1;
+}
+.side-link,.side-bottom{
+width:44px;height:41px;
+border:0;border-radius:11px;
+background:transparent;
+color:var(--muted);
+display:grid;place-items:center;
+font-size:18px;
+position:relative;
+}
+.side-link:hover,.side-link.active,
+.side-bottom:hover{
+background:var(--accent-soft);
+color:var(--accent);
+}
+.side-link.active:before{
+content:"";
+position:absolute;
+left:-8px;top:10px;bottom:10px;
+width:3px;
+background:var(--accent);
+border-radius:4px;
+}
+.side-link[title]:hover:after{
+content:attr(title);
+position:absolute;
+left:53px;
+white-space:nowrap;
+background:var(--surface3);
+color:var(--text);
+padding:6px 9px;
+border:1px solid var(--line);
+border-radius:7px;
+z-index:100;
+}
+.side-divider{
+width:27px;height:1px;
+background:var(--line);
+margin:5px 0;
+}
+.side-bottom{margin-top:auto}
+
+.topbar{
+height:68px;
+position:sticky;
+top:0;
+margin-left:72px;
+z-index:40;
+background:var(--bg);
+border-bottom:1px solid var(--line);
+}
+.top-inner{
+height:100%;
+display:flex;
+align-items:center;
+gap:22px;
+padding:0 26px;
+}
+.top-title{min-width:170px}
+.top-title strong{
+display:block;
+font-size:14px;
+font-weight:800;
+}
+.top-title span{
+font-size:10px;
+color:var(--muted);
+}
+.search-wrap{
+position:relative;
+max-width:440px;
+flex:1;
+}
+.search-wrap input{
+width:100%;height:37px;
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:9px;
+padding:0 13px 0 37px;
+color:var(--text);
+}
+.search-icon{
+position:absolute;
+left:13px;top:8px;
+color:var(--muted);
+}
+.top-actions{
+margin-left:auto;
+display:flex;
+align-items:center;
+gap:8px;
+}
+.icon-btn,.quiet-btn,.secondary-btn{
+height:35px;
+padding:0 11px;
+border:1px solid var(--line);
+border-radius:8px;
+background:var(--surface);
+color:var(--text);
+font-size:11px;
+font-weight:650;
+}
+.avatar{
+width:32px;height:32px;
+border-radius:50%;
+background:var(--surface3);
+display:grid;place-items:center;
+font-weight:800;
+color:var(--accent);
+}
+main.shell{
+max-width:1720px;
+margin-left:72px;
+padding:23px 26px 60px;
+}
+.view{display:none}
+.view.active{display:block}
+.page-head{
+display:flex;
+align-items:flex-end;
+justify-content:space-between;
+gap:15px;
+margin:2px 0 19px;
+}
+.eyebrow{
+font-size:9px;
+font-weight:850;
+letter-spacing:1.5px;
+color:var(--accent);
+text-transform:uppercase;
+}
+.page-head h1{
+font-size:25px;
+letter-spacing:-.8px;
+margin:4px 0 5px;
+font-weight:850;
+}
+.page-head p{
+color:var(--muted);
+font-size:11px;
+margin:0;
+}
+.primary-btn{
+border:1px solid var(--accent);
+border-radius:8px;
+padding:8px 12px;
+background:var(--accent);
+color:#071b12;
+font-size:11px;
+font-weight:750;
+}
+.panel{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:11px;
+overflow:hidden;
+}
+.panel-head{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:13px 15px;
+border-bottom:1px solid var(--line);
+}
+.panel-head h2{
+font-size:12px;
+margin:0;
+font-weight:800;
+}
+.panel-head p{
+font-size:9px;
+color:var(--muted);
+margin:3px 0 0;
+}
+.panel-body{padding:13px 15px}
+.text-link{
+font-size:10px;
+color:var(--accent);
+font-weight:750;
+background:none;
+border:0;
+}
+.pill{
+display:inline-flex;
+align-items:center;
+border-radius:20px;
+padding:4px 8px;
+font-size:9px;
+font-weight:800;
+background:var(--surface3);
+color:var(--muted);
+}
+.pill.live{
+background:rgba(239,98,98,.12);
+color:var(--red);
+}
+.stat-grid{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:12px;
+margin-bottom:15px;
+}
+.stat-card{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:11px;
+padding:14px 15px;
+min-height:82px;
+}
+.stat-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+color:var(--muted);
+font-size:10px;
+font-weight:750;
+}
+.stat-icon{
+width:27px;height:27px;
+display:grid;place-items:center;
+border-radius:8px;
+background:var(--accent-soft);
+color:var(--accent);
+}
+.stat-value{
+font-size:22px;
+font-weight:850;
+margin-top:6px;
+}
+.stat-note{
+font-size:9px;
+color:var(--muted);
+font-weight:500;
+}
+.dashboard-grid{
+display:grid;
+grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);
+gap:14px;
+align-items:start;
+}
+.stack{
+display:grid;
+gap:14px;
+min-width:0;
+}
+.match-list{padding:0 14px}
+.match-row{
+display:grid;
+grid-template-columns:65px minmax(0,1fr) 64px;
+align-items:center;
+gap:10px;
+padding:11px 1px;
+border-bottom:1px solid var(--line);
+min-height:60px;
+}
+.match-row:last-child{border-bottom:0}
+.match-meta{
+font-size:9px;
+color:var(--muted);
+}
+.match-meta strong{
+display:block;
+color:var(--text);
+}
+.match-teams{display:grid;gap:5px}
+.team-line{
+display:flex;
+align-items:center;
+gap:7px;
+font-size:11px;
+font-weight:700;
+}
+.crest{
+width:19px;height:19px;
+border-radius:6px;
+background:var(--surface3);
+display:grid;
+place-items:center;
+}
+.match-score{
+text-align:right;
+font-size:12px;
+font-weight:850;
+}
+.match-score small{
+display:block;
+font-size:8px;
+color:var(--muted);
+}
+.table-wrap{overflow:auto}
+.data-table{
+width:100%;
+border-collapse:collapse;
+white-space:nowrap;
+font-size:10px;
+}
+.data-table th{
+text-align:right;
+padding:9px 11px;
+background:var(--surface2);
+color:var(--muted);
+font-size:8px;
+letter-spacing:.6px;
+}
+.data-table th:first-child,
+.data-table td:first-child,
+.data-table th:nth-child(2),
+.data-table td:nth-child(2){text-align:left}
+.data-table td{
+text-align:right;
+padding:10px 11px;
+border-bottom:1px solid var(--line);
+font-weight:600;
+}
+.data-table tr:hover td{background:var(--surface2)}
+.points{color:var(--accent)}
+.sport-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:12px;
+}
+.sport-tile{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:11px;
+padding:15px;
+cursor:pointer;
+}
+.sport-tile:hover{border-color:var(--accent)}
+.sport-tile .emoji{font-size:20px}
+.sport-tile h3{font-size:12px;margin:9px 0 3px}
+.sport-tile p{font-size:9px;color:var(--muted);margin:0}
+.two-col{
+display:grid;
+grid-template-columns:minmax(0,1fr) minmax(260px,.75fr);
+gap:14px;
+}
+.three-col{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:12px;
+}
+.info-card{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:11px;
+padding:15px;
+}
+.info-card h3{font-size:12px;margin:0 0 5px}
+.info-card p{font-size:10px;color:var(--muted);margin:0}
+.toolbar{
+display:flex;
+align-items:center;
+gap:7px;
+flex-wrap:wrap;
+margin-bottom:12px;
+}
+.toolbar input,.toolbar select,
+.field input,.field select,.field textarea{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:8px;
+color:var(--text);
+padding:9px 10px;
+}
+.filter-btn,.tab{
+border:1px solid var(--line);
+background:var(--surface);
+border-radius:7px;
+padding:7px 10px;
+color:var(--muted);
+font-size:10px;
+font-weight:750;
+}
+.tab.active,.filter-btn.active{
+background:var(--accent-soft);
+border-color:var(--accent);
+color:var(--accent);
+}
+.profile-grid{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:12px;
+}
+.profile-card{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:11px;
+padding:15px;
+text-align:center;
+}
+.profile-avatar{
+width:48px;height:48px;
+margin:0 auto 9px;
+border-radius:15px;
+background:var(--surface3);
+display:grid;
+place-items:center;
+font-size:21px;
+}
+.profile-card strong{display:block;font-size:11px}
+.profile-card small{display:block;color:var(--muted);font-size:9px}
+.video-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:12px;
+}
+.video-card{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:10px;
+overflow:hidden;
+}
+.video-preview{
+aspect-ratio:16/9;
+background:var(--surface2);
+display:grid;
+place-items:center;
+font-size:28px;
+}
+.video-card-body{padding:11px}
+.video-card-body strong{font-size:11px;display:block}
+.video-card-body small{font-size:9px;color:var(--muted)}
+.form-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+.field{display:grid;gap:5px}
+.field label{font-size:9px;color:var(--muted);font-weight:750}
+.field input,.field select,.field textarea{width:100%;font-size:11px}
+.field.full{grid-column:1/-1}
+.notice{
+border:1px solid var(--line);
+background:var(--surface2);
+border-radius:9px;
+padding:11px 12px;
+color:var(--muted);
+font-size:10px;
+}
+.empty-state{
+padding:30px 15px;
+text-align:center;
+color:var(--muted);
+font-size:11px;
+}
+.news-list{display:grid;gap:12px}
+.news-item{
+display:grid;
+grid-template-columns:76px minmax(0,1fr);
+gap:10px;
+align-items:center;
+}
+.news-thumb{
+height:58px;
+border-radius:8px;
+background:var(--surface3);
+display:grid;
+place-items:center;
+font-size:22px;
+}
+.news-item h3{font-size:10px;margin:0 0 4px}
+.news-item p{font-size:9px;color:var(--muted);margin:0}
+.mobile-nav{display:none}
+.footer{
+margin-left:72px;
+padding:12px 26px 22px;
+color:var(--muted);
+font-size:9px;
+border-top:1px solid var(--line);
+}
+.toast{
+position:fixed;
+right:20px;bottom:20px;
+z-index:100;
+background:var(--surface3);
+border:1px solid var(--line);
+padding:11px 15px;
+border-radius:9px;
+display:none;
+}
+.toast.show{display:block}
+.modal-backdrop{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.65);
+z-index:90;
+display:none;
+align-items:center;
+justify-content:center;
+padding:18px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+width:min(540px,100%);
+max-height:90vh;
+overflow:auto;
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:13px;
+}
+.modal-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 16px;
+border-bottom:1px solid var(--line);
+}
+.modal-head h2{font-size:13px;margin:0}
+.modal-body{padding:16px}
+.close-btn{
+border:0;
+background:transparent;
+color:var(--muted);
+font-size:20px;
+}
+.hidden{display:none!important}
+@media(max-width:1050px){
+.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+.desktop-sidebar{display:none}
+.topbar{margin-left:0;height:59px}
+.top-inner{padding:0 14px;gap:10px}
+.top-title{min-width:90px}
+.top-title span{display:none}
+.search-wrap input{height:34px;font-size:10px}
+.top-actions .quiet-btn{display:none}
+main.shell{margin-left:0;padding:17px 14px 88px}
+.dashboard-grid,.two-col{grid-template-columns:1fr}
+.sport-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three-col{grid-template-columns:1fr 1fr}
+.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.video-grid{grid-template-columns:1fr 1fr}
+.mobile-nav{
+display:flex;
+position:fixed;
+z-index:60;
+bottom:0;left:0;right:0;
+background:var(--surface);
+border-top:1px solid var(--line);
+padding:6px 5px;
+justify-content:space-around;
+}
+.mobile-nav button{
+border:0;
+background:transparent;
+color:var(--muted);
+font-size:9px;
+display:grid;
+gap:2px;
+justify-items:center;
+}
+.mobile-nav button span{font-size:17px}
+.mobile-nav button.active{color:var(--accent)}
+.footer{margin-left:0;padding-bottom:80px}
+}
+@media(max-width:430px){
+.stat-grid{gap:8px}
+.stat-card{padding:11px}
+.match-row{grid-template-columns:52px minmax(0,1fr) 48px;gap:6px}
+.video-grid{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="desktop-sidebar">
+ <div class="brand-mark">K</div>
+ <div class="brand-mini">SG<span>KICK-UP</span></div>
+
+ <nav class="side-nav">
+  <button class="side-link active" data-view="home" title="Overview">⌂</button>
+  <button class="side-link" data-view="football" title="Football">⚽</button>
+  <button class="side-link" data-view="basketball" title="Basketball">🏀</button>
+  <button class="side-link" data-view="tennis" title="Tennis">🎾</button>
+  <button class="side-link" data-view="cricket" title="Cricket">🏏</button>
+  <button class="side-link" data-view="rugby" title="Rugby">🏉</button>
+  <button class="side-link" data-view="volleyball" title="Volleyball">🏐</button>
+
+  <div class="side-divider"></div>
+
+  <button class="side-link" data-view="fixtures" title="Fixtures">▦</button>
+  <button class="side-link" data-view="leagues" title="League tables">🏆</button>
+  <button class="side-link" data-view="videos" title="Video archive">▶</button>
+  <button class="side-link" data-view="news" title="Sports news">▤</button>
+  <button class="side-link" data-view="teams" title="Teams">🛡</button>
+  <button class="side-link" data-view="players" title="Players">♙</button>
+  <button class="side-link" data-view="mysports" title="My Sports">♥</button>
+  <button class="side-link" data-view="fanzone" title="Fan Zone">☷</button>
+ </nav>
+
+ <button class="side-bottom" data-view="account" title="Account">◎</button>
+</aside>
+
+<header class="topbar">
+ <div class="top-inner">
+  <div class="top-title">
+   <strong id="topPageTitle">Overview</strong>
+   <span>SG KICK-UP Sports Network</span>
+  </div>
+
+  <div class="search-wrap">
+   <span class="search-icon">⌕</span>
+   <input id="globalSearch" type="search"
+    placeholder="Search teams, players, competitions...">
+  </div>
+
+  <div class="top-actions">
+   <button class="icon-btn" id="themeToggle">☼ Theme</button>
+   <button class="quiet-btn" data-view="account" id="accountTop">Sign in</button>
+   <div class="avatar" id="userAvatar">K</div>
+  </div>
+ </div>
+</header>
+
+<main class="shell">
+
+<!-- PART 2 WILL CONTINUE HERE -->
+<div id="part2-placeholder" class="notice">
+ SG KICK-UP Sports dashboard foundation loaded.
+</div>
+
+</main>
+
+<footer class="footer">
+ © <span id="yearNow"></span> SG KICK-UP Sports Network
+</footer>
+
+<nav class="mobile-nav">
+ <button class="active" data-view="home"><span>⌂</span>Home</button>
+ <button data-view="football"><span>⚽</span>Football</button>
+ <button data-view="fixtures"><span>▦</span>Fixtures</button>
+ <button data-view="news"><span>▤</span>News</button>
+ <button data-view="account"><span>◎</span>Account</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+$("yearNow").textContent=new Date().getFullYear();
+
+const savedTheme=localStorage.getItem("sgKickTheme")||"dark";
+document.documentElement.dataset.theme=savedTheme;
+
+$("themeToggle").addEventListener("click",()=>{
+ const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+ document.documentElement.dataset.theme=next;
+ localStorage.setItem("sgKickTheme",next);
+ $("themeToggle").textContent=next==="light"?"☾ Theme":"☼ Theme";
+});
+</script>
+</body>
+</html>
