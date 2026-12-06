@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="SG KICK-UP — Entertainment, Sports and SHAGA MUSIC in one connected platform.">
+<title>SG KICK-UP | Explore More</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#080b13;
+--panel:#111722;
+--panel2:#192231;
+--line:#293648;
+--white:#f7f8fb;
+--muted:#9daabc;
+--green:#08e477;
+--gold:#ffc928;
+--purple:#a33cff;
+--blue:#1b9cff;
+--max:1450px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,sans-serif}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{width:min(var(--max),94%);margin:auto}
+
+header{
+position:sticky;top:0;z-index:100;
+background:#080b13ed;backdrop-filter:blur(18px);
+border-bottom:1px solid var(--line)
+}
+.header{min-height:75px;display:flex;align-items:center;gap:28px}
+.brand{font-weight:900;font-size:22px;white-space:nowrap}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:25px;align-items:center}
+nav a{font-size:12px;font-weight:700;color:#cbd3df;transition:.2s}
+nav a:hover{color:var(--green)}
+.header-nav{flex:1;justify-content:center}
+.tools{display:flex;align-items:center;gap:10px}
+.search{
+width:205px;display:flex;align-items:center;
+background:var(--panel);border:1px solid var(--line);
+border-radius:30px;padding:8px 12px
+}
+.search input{
+width:100%;min-width:0;background:none;border:0;
+outline:0;color:white;font-size:11px
+}
+.search button{background:none;border:0;color:var(--green);cursor:pointer}
+.account{
+background:var(--green);color:#06130c;padding:11px 17px;
+border-radius:25px;font-size:11px;font-weight:900;white-space:nowrap
+}
+
+.hero{
+position:relative;min-height:450px;overflow:hidden;
+display:flex;align-items:center;
+background:
+linear-gradient(90deg,#080b13 0%,#080b13d9 35%,#080b1350 100%),
+url("https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1800&q=85") center/cover
+}
+.hero:after{
+content:"";position:absolute;bottom:0;left:0;height:3px;width:100%;
+background:linear-gradient(90deg,var(--green),var(--blue),var(--purple),var(--gold))
+}
+.hero-content{position:relative;z-index:2;padding:65px 0;max-width:650px}
+.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:900;text-transform:uppercase}
+.hero h1{
+font:900 clamp(55px,8vw,100px)/.9 "Barlow Condensed",sans-serif;
+margin:17px 0;text-transform:uppercase
+}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#d4dce8;max-width:440px;font-size:13px;line-height:1.8}
+.hero-actions{display:flex;gap:12px;margin-top:25px;flex-wrap:wrap}
+.btn{
+display:inline-flex;align-items:center;justify-content:center;
+padding:13px 20px;border-radius:25px;font-size:11px;font-weight:900
+}
+.btn-primary{background:var(--green);color:#06130c}
+.btn-secondary{border:1px solid #687589;background:#101722aa}
+.carousel-controls{
+position:absolute;right:3%;bottom:30px;z-index:3;
+display:flex;gap:9px;align-items:center
+}
+.carousel-controls button{
+width:39px;height:39px;border-radius:50%;
+border:1px solid #ffffff55;background:#101722cc;color:white;font-size:17px
+}
+.dots{display:flex;gap:6px;align-items:center;margin-left:10px}
+.dot{width:7px;height:7px;border-radius:50%;background:#667080;border:0;padding:0}
+.dot.active{width:22px;border-radius:10px;background:var(--green)}
+
+main{padding-bottom:65px}
+.section{margin-top:48px}
+.section-heading{
+display:flex;justify-content:space-between;align-items:end;
+gap:15px;margin-bottom:19px
+}
+.section-heading h2{font-size:22px;margin:5px 0}
+.section-heading p{font-size:11px;color:var(--muted);margin:0}
+.section-heading a{font-size:11px;color:var(--green);font-weight:800}
+
+.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.world{
+height:245px;position:relative;overflow:hidden;
+border-radius:13px;border:1px solid var(--line)
+}
+.world img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.world:hover img{transform:scale(1.07)}
+.world:after{
+content:"";position:absolute;inset:0;
+background:linear-gradient(0deg,#050810 0%,#05081080 48%,transparent 100%)
+}
+.world-content{position:absolute;z-index:2;bottom:20px;left:19px;right:15px}
+.world-content small{
+font-size:9px;font-weight:900;letter-spacing:1.6px;color:var(--accent)
+}
+.world-content h3{font:800 34px "Barlow Condensed",sans-serif;margin:6px 0}
+.world-content p{font-size:11px;color:#d4dce8;margin:0;line-height:1.6}
+.world-content strong{display:block;margin-top:12px;font-size:10px;color:var(--accent)}
+
+.feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.feature{
+background:var(--panel);border:1px solid var(--line);
+border-radius:11px;overflow:hidden;transition:.2s
+}
+.feature:hover{transform:translateY(-4px);border-color:#596a82}
+.feature img{width:100%;height:145px;object-fit:cover;display:block}
+.feature-info{padding:13px}
+.feature-info small{color:var(--green);font-size:9px;font-weight:900;letter-spacing:1px}
+.feature-info h3{font-size:13px;margin:8px 0 5px}
+.feature-info p{font-size:10px;line-height:1.6;color:var(--muted);margin:0}
+
+.discover-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.discover{
+border:1px solid var(--line);border-radius:12px;
+background:linear-gradient(120deg,#172132,#101722);padding:20px
+}
+.discover .symbol{font-size:25px}
+.discover h3{font-size:14px;margin:12px 0 7px}
+.discover p{font-size:10px;color:var(--muted);line-height:1.6}
+.discover a{font-size:10px;color:var(--green);font-weight:800}
+
+.search-status{
+display:none;padding:13px;margin-top:15px;
+border:1px solid var(--line);border-radius:9px;
+color:var(--muted);font-size:11px
+}
+.search-status.show{display:block}
+.no-results{
+display:none;padding:25px;text-align:center;
+border:1px dashed var(--line);border-radius:10px;
+color:var(--muted);font-size:12px;margin-top:12px
+}
+.no-results.show{display:block}
+[hidden]{display:none!important}
+
+footer{border-top:1px solid var(--line);background:#06090f;padding:30px 0}
+.footer{
+display:flex;justify-content:space-between;align-items:center;
+gap:20px;flex-wrap:wrap
+}
+.footer strong{font-size:16px}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-links a,.copyright{font-size:10px;color:var(--muted)}
+.footer-links a:hover{color:var(--green)}
+.admin-link{
+display:inline-flex;align-items:center;gap:7px;
+padding:9px 13px;border:1px solid #65552c;
+border-radius:20px;color:var(--gold)!important;
+font-weight:800;transition:.2s
+}
+.admin-link:hover{background:#ffc92816;border-color:var(--gold)}
+
+@media(max-width:950px){
+.header{gap:15px}
+.header-nav{gap:13px}
+.header-nav a{font-size:10px}
+.search{width:150px}
+.feature-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+.header{min-height:65px;flex-wrap:wrap;padding:10px 0;gap:10px}
+.header-nav{
+order:3;flex-basis:100%;justify-content:space-between;
+overflow-x:auto;padding:8px 0
+}
+.header-nav a{white-space:nowrap}
+.brand{font-size:19px}
+.search{width:130px}
+.account{padding:10px 12px;font-size:9px}
+.hero{min-height:380px;background-position:60% center}
+.hero-content{padding:45px 0}
+.hero h1{font-size:65px}
+.hero p{font-size:12px}
+.carousel-controls{bottom:15px}
+.world-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.world{height:190px}
+.world-content{left:12px;bottom:13px}
+.world-content h3{font-size:25px}
+.world-content p{font-size:9px}
+.feature-grid{gap:10px}
+.feature img{height:110px}
+.feature-info{padding:10px}
+.discover-grid{grid-template-columns:1fr}
+.section{margin-top:35px}
+.section-heading h2{font-size:19px}
+.footer{justify-content:center;text-align:center}
+.footer-links{justify-content:center}
+}
+@media(max-width:380px){
+.world{height:165px}
+.world-content h3{font-size:21px}
+.search{width:105px}
+.account{font-size:8px;padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="shell header">
+<a href="#home" class="brand"><span>♛ SG</span> KICK-UP</a>
+<nav class="header-nav">
+<a href="#home">HOME</a>
+<a href="entertainment/index.html">ENTERTAINMENT</a>
+<a href="gaming/index.html">SPORTS</a>
+<a href="music/index.html">SHAGA MUSIC</a>
+</nav>
+<div class="tools">
+<div class="search">
+<input id="searchInput" placeholder="Search worlds..." type="search" aria-label="Search worlds">
+<button id="searchBtn" aria-label="Search">⌕</button>
+</div>
+<a class="account" href="gaming/index.html#account">SIGN IN</a>
+</div>
+</div>
+</header>
+
+<section class="hero" id="home">
+<div class="shell hero-content">
+<div class="eyebrow" id="heroCategory">THE SG KICK-UP EXPERIENCE</div>
+<h1 id="heroTitle">Explore<br><span>MORE.</span></h1>
+<p id="heroDescription">Entertainment, sports and music. Three worlds, one destination. Discover something new every time you visit.</p>
+<div class="hero-actions">
+<a href="#worlds" class="btn btn-primary" id="heroLink">EXPLORE NOW →</a>
+<a href="music/index.html" class="btn btn-secondary">DISCOVER MUSIC</a>
+</div>
+</div>
+<div class="carousel-controls">
+<button id="previous" aria-label="Previous slide">‹</button>
+<button id="next" aria-label="Next slide">›</button>
+<div class="dots" id="dots"></div>
+</div>
+</section>
+
+<main class="shell">
+<div class="search-status" id="searchStatus" role="status" aria-live="polite"></div>
+<div class="no-results" id="noResults">No matching destinations found. Try searching for sports, music or entertainment.</div>
+
+<section class="section" id="worlds">
+<div class="section-heading">
+<div>
+<div class="eyebrow">YOUR DESTINATIONS</div>
+<h2>Explore our worlds</h2>
+<p>Everything you love, connected in one place.</p>
+</div>
+</div>
+<div class="world-grid">
+<a class="world searchable" data-search="entertainment movies films celebrities trailers cinema" style="--accent:#b66aff" href="entertainment/index.html">
+<img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=85" alt="Cinema">
+<div class="world-content"><small>01 · WATCH</small><h3>Entertainment</h3><p>Movies, celebrities and entertainment.</p><strong>ENTER WORLD ↗</strong></div>
+</a>
+<a class="world searchable" data-search="sports football soccer basketball tennis cricket live scores matches" style="--accent:#39aaff" href="gaming/index.html">
+<img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=900&q=85" alt="Football stadium">
+<div class="world-content"><small>02 · FOLLOW</small><h3>Sports World</h3><p>Matches, teams, news and competitions.</p><strong>ENTER WORLD ↗</strong></div>
+</a>
+<a class="world searchable" data-search="shaga music songs artists playlists albums audio" style="--accent:#08e477" href="music/index.html">
+<img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=85" alt="Music studio">
+<div class="world-content"><small>03 · LISTEN</small><h3>SHAGA MUSIC</h3><p>Artists, songs, playlists and new sounds.</p><strong>ENTER WORLD ↗</strong></div>
+</a>
+</div>
+</section>
+
+<section class="section" id="trending">
+<div class="section-heading">
+<div><div class="eyebrow">DISCOVER SOMETHING NEW</div><h2>Trending destinations</h2><p>Explore popular areas across our platform.</p></div>
+<a href="#worlds">VIEW ALL ↗</a>
+</div>
+<div class="feature-grid">
+<a class="feature searchable" data-search="movies entertainment cinema" href="entertainment/index.html">
+<img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=650&q=80" alt="Cinema">
+<div class="feature-info"><small>ENTERTAINMENT</small><h3>Discover your next movie</h3><p>Explore films, celebrities and trailers.</p></div>
+</a>
+<a class="feature searchable" data-search="football sports matches" href="gaming/index.html">
+<img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=650&q=80" alt="Football pitch">
+<div class="feature-info"><small>SPORTS WORLD</small><h3>Get closer to the game</h3><p>Follow your favourite teams and competitions.</p></div>
+</a>
+<a class="feature searchable" data-search="music concerts artists songs" href="music/index.html">
+<img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=650&q=80" alt="Concert">
+<div class="feature-info"><small>SHAGA MUSIC</small><h3>Find your next sound</h3><p>Discover songs and artists.</p></div>
+</a>
+<a class="feature searchable" data-search="music headphones listening" href="music/index.html">
+<img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=650&q=80" alt="Headphones">
+<div class="feature-info"><small>LISTEN</small><h3>Your music destination</h3><p>Explore your SHAGA MUSIC experience.</p></div>
+</a>
+</div>
+</section>
+
+<section class="section" id="discover">
+<div class="section-heading">
+<div><div class="eyebrow">MORE TO EXPLORE</div><h2>One platform. Three experiences.</h2><p>Choose where you want to go next.</p></div>
+</div>
+<div class="discover-grid">
+<div class="discover"><div class="symbol">🎬</div><h3>Entertainment</h3><p>Explore movies, famous personalities and entertainment stories.</p><a href="entertainment/index.html">DISCOVER ENTERTAINMENT →</a></div>
+<div class="discover"><div class="symbol">⚽</div><h3>Sports World</h3><p>Follow football, competitions, teams and sporting news.</p><a href="gaming/index.html">DISCOVER SPORTS →</a></div>
+<div class="discover"><div class="symbol">♫</div><h3>SHAGA MUSIC</h3><p>Explore music, artists, playlists and your favourite sounds.</p><a href="music/index.html">DISCOVER MUSIC →</a></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="shell footer">
+<strong><span style="color:#ffc928">♛ SG</span> KICK-UP</strong>
+<nav class="footer-links">
+<a href="#worlds">Worlds</a>
+<a href="entertainment/index.html">Entertainment</a>
+<a href="gaming/index.html">Sports</a>
+<a href="music/index.html">SHAGA MUSIC</a>
+<a class="admin-link" href="admin/index.html">⚙ Admin Login</a>
+</nav>
+<span class="copyright">Explore more. Enjoy. Discover.</span>
+</div>
+</footer>
+
+<script>
+const slides=[
+{category:"THE SG KICK-UP EXPERIENCE",title:"Explore<br><span>MORE.</span>",description:"Entertainment, sports and music. Three worlds, one destination. Discover something new every time you visit.",link:"#worlds"},
+{category:"ENTERTAINMENT WORLD",title:"Your next<br><span>STORY.</span>",description:"Explore movies, discover celebrities and find entertainment worth watching.",link:"entertainment/index.html"},
+{category:"SPORTS WORLD",title:"Feel the<br><span>GAME.</span>",description:"Follow football, teams, competitions and sporting stories.",link:"gaming/index.html"},
+{category:"SHAGA MUSIC",title:"Find your<br><span>SOUND.</span>",description:"Discover music, explore artists and enter your own musical world.",link:"music/index.html"}
+];
+
+let current=0;
+const title=document.getElementById("heroTitle");
+const category=document.getElementById("heroCategory");
+const description=document.getElementById("heroDescription");
+const heroLink=document.getElementById("heroLink");
+const dots=document.getElementById("dots");
+
+slides.forEach((slide,index)=>{
+const dot=document.createElement("button");
+dot.className="dot"+(index===0?" active":"");
+dot.setAttribute("aria-label","Show slide "+(index+1));
+dot.addEventListener("click",()=>showSlide(index));
+dots.appendChild(dot);
+});
+
+function showSlide(index){
+current=(index+slides.length)%slides.length;
+const slide=slides[current];
+title.innerHTML=slide.title;
+category.textContent=slide.category;
+description.textContent=slide.description;
+heroLink.href=slide.link;
+[...dots.children].forEach((dot,i)=>dot.classList.toggle("active",i===current));
+}
+document.getElementById("next").addEventListener("click",()=>showSlide(current+1));
+document.getElementById("previous").addEventListener("click",()=>showSlide(current-1));
+
+const searchInput=document.getElementById("searchInput");
+const searchBtn=document.getElementById("searchBtn");
+const searchable=[...document.querySelectorAll(".searchable")];
+const status=document.getElementById("searchStatus");
+const noResults=document.getElementById("noResults");
+
+function runSearch(){
+const query=searchInput.value.trim().toLowerCase();
+let count=0;
+searchable.forEach(item=>{
+const content=(item.innerText+" "+item.dataset.search).toLowerCase();
+const match=!query||content.includes(query);
+item.hidden=!match;
+if(match)count++;
+});
+status.classList.toggle("show",!!query);
+status.textContent=query?count+" matching destinations or highlights found.":"";
+noResults.classList.toggle("show",!!query&&count===0);
+if(query)document.getElementById("worlds").scrollIntoView({behavior:"smooth",block:"start"});
+}
+searchBtn.addEventListener("click",runSearch);
+searchInput.addEventListener("keydown",e=>{if(e.key==="Enter")runSearch();});
+searchInput.addEventListener("input",()=>{
+if(!searchInput.value.trim()){
+searchable.forEach(item=>item.hidden=false);
+status.classList.remove("show");
+noResults.classList.remove("show");
+status.textContent="";
+}
+});
+</script>
+</body>
+</html>
