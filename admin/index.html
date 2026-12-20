@@ -1,0 +1,1700 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>SG KICK-UP | Super Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090914;--panel:#11111f;--panel2:#19192b;--line:#292940;--text:#f5f5ff;--muted:#9696b1;--purple:#8b5cf6;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--purple)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:8px}
+.field{margin:17px 0}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#090914;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+input[type=file]{padding:10px;background:#11111f;font-size:12px}
+textarea{min-height:95px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:11px 15px;color:white;background:var(--purple);font-weight:700}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line)}
+.btn.danger{background:#7f1d1d}
+.btn.success{background:#166534}
+.btn.small{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.login-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;margin:23px 0}
+.login-divider:before,.login-divider:after{content:"";height:1px;background:var(--line);flex:1}
+#app{min-height:100vh}
+.topbar{height:66px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.layout{display:flex;min-height:calc(100vh - 66px)}
+.sidebar{width:245px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);padding:15px 12px 7px;text-transform:uppercase}
+.nav-btn{width:100%;text-align:left;padding:12px;background:transparent;color:#c4c4d8;border:0;border-radius:9px;margin:2px 0;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:#27203d;color:white}
+.main{flex:1;min-width:0;padding:25px;overflow:hidden}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:23px}
+h1{font-size:25px;margin:0}
+.muted{color:var(--muted)}
+.small-text{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin-bottom:22px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.stat .number{font-size:28px;font-weight:800;margin-top:10px}
+.stat .label{font-size:12px;color:var(--muted)}
+.panel{margin-bottom:18px}
+.panel h3{margin:0 0 14px;font-size:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.toolbar input{max-width:320px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}
+th{color:var(--muted);font-weight:600}
+td{color:#e5e5f2}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;background:#292940;font-size:10px;text-transform:uppercase}
+.status.published,.status.active,.status.approved{color:#86efac;background:#123322}
+.status.pending,.status.draft{color:#fcd34d;background:#3b2d10}
+.status.rejected,.status.archived{color:#fca5a5;background:#451a1a}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.notice{padding:12px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;color:var(--muted);font-size:12px;margin-bottom:15px}
+.error{color:#fca5a5}
+.success-text{color:#86efac}
+.file-help{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5}
+.current-file{font-size:11px;color:#86efac;margin-top:7px;overflow-wrap:anywhere}
+.file-preview{display:block;max-width:150px;max-height:100px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:15px}
+.modal-card{background:var(--panel);border:1px solid var(--line);width:min(650px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;gap:12px}
+.modal-head h2{font-size:19px;margin:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+.form-grid .full{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.mobile-menu{display:none}
+@media(max-width:760px){
+.layout{display:block}
+.sidebar{display:none;width:100%;border-right:0;border-bottom:1px solid var(--line)}
+.sidebar.open{display:block}
+.main{padding:17px}
+.mobile-menu{display:inline-block}
+.topbar{padding:0 14px}
+.form-grid{grid-template-columns:1fr}
+.form-grid .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<section id="loginScreen">
+<div class="login-card">
+<div class="logo">SG <span>KICK-UP</span></div>
+<div class="subtitle">SUPER ADMINISTRATION CENTRE</div>
+
+<form id="loginForm">
+<h3 style="font-size:15px;margin:24px 0 10px">Option 1 — Email & Password</h3>
+<div class="field"><label>Email address</label><input id="email" type="email" required autocomplete="username"></div>
+<div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+<button class="btn" style="width:100%" id="loginButton">Sign in with Email</button>
+<p id="loginMessage" class="small-text" aria-live="polite"></p>
+</form>
+
+<div class="login-divider">OR</div>
+
+<form id="accessCodeForm">
+<h3 style="font-size:15px;margin:0 0 10px">Option 2 — Access Code</h3>
+<div class="field"><label>Super Admin Access Code</label><input id="accessCode" type="password" required autocomplete="off" placeholder="Enter your access code"></div>
+<button class="btn secondary" style="width:100%" id="accessCodeButton">Sign in with Access Code</button>
+<p id="accessCodeMessage" class="small-text" aria-live="polite"></p>
+</form>
+</div>
+</section>
+
+<section id="app" class="hidden">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:12px">
+<button class="btn secondary mobile-menu" onclick="toggleMenu()">☰</button>
+<div class="logo">SG <span>KICK-UP</span></div>
+</div>
+<div class="topbar-right">
+<span class="small-text" id="adminIdentity"></span>
+<button class="btn secondary small" onclick="logout()">Logout</button>
+</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="nav-label">Overview</div>
+<button class="nav-btn active" data-page="dashboard">◈ Dashboard</button>
+<button class="nav-btn" data-page="submissions">◷ Submissions</button>
+<button class="nav-btn" data-page="allcontent">▤ All Content</button>
+
+<div class="nav-label">Entertainment</div>
+<button class="nav-btn" data-page="movies">▣ Movies</button>
+<button class="nav-btn" data-page="categories">▦ Categories</button>
+
+<div class="nav-label">Sports World</div>
+<button class="nav-btn" data-page="matches">⚽ Matches</button>
+<button class="nav-btn" data-page="teams">♜ Teams</button>
+<button class="nav-btn" data-page="sportsnews">▤ Sports News</button>
+
+<div class="nav-label">SHAGA MUSIC</div>
+<button class="nav-btn" data-page="artists">♫ Artists</button>
+<button class="nav-btn" data-page="albums">▣ Albums</button>
+<button class="nav-btn" data-page="music">♪ Music Library</button>
+<button class="nav-btn" data-page="musicvideos">▷ Music Videos</button>
+
+<div class="nav-label">Shared Video Archive</div>
+<button class="nav-btn" data-page="videoarchive">▻ Video Archive</button>
+
+<div class="nav-label">Administration</div>
+<button class="nav-btn" data-page="roles">♙ Users & Roles</button>
+<button class="nav-btn" data-page="logs">☷ Activity Logs</button>
+<button class="nav-btn" data-page="settings">⚙ Settings</button>
+</aside>
+
+<main class="main"><div id="pageContent"></div></main>
+</div>
+</section>
+
+<div id="modal" class="modal hidden">
+<div class="modal-card">
+<div class="modal-head">
+<h2 id="modalTitle">Edit record</h2>
+<button class="btn secondary small" onclick="closeModal()">✕</button>
+</div>
+<form id="recordForm">
+<div id="formFields" class="form-grid"></div>
+<div class="form-actions">
+<button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+<button type="submit" class="btn" id="saveButton">Save record</button>
+</div>
+<p id="formMessage" class="small-text"></p>
+</form>
+</div>
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://qppzalgmxewuddxblmlz.supabase.co";
+const SUPABASE_KEY="sb_publishable_BKsfvK3UfjqtvRptaghGGA_sdELamOp";
+const MUSIC_STORAGE_BUCKET="music";
+const MAX_AUDIO_SIZE=50*1024*1024;
+const MAX_IMAGE_SIZE=10*1024*1024;
+const MAX_VIDEO_SIZE=250*1024*1024;
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let currentPage="dashboard";
+let activeConfig=null;
+let editingId=null;
+let cachedRows=[];
+let pageSearch="";
+let roleFormMode=false;
+
+let musicReferenceData={artists:[],albums:[],songs:[]};
+window.submissionData=[];
+window.roleRows=[];
+
+const configs={
+movies:{
+title:"Entertainment Movies",
+table:"sgk_movies",
+fields:[
+["title","Title","text",true],
+["description","Description","textarea"],
+["poster_url","Poster image","fileImage"],
+["trailer_url","Trailer video","fileVideo"],
+["movie_url","Movie video","fileVideo"],
+["genre","Genre","text"],
+["release_year","Release year","number"],
+["duration_minutes","Duration (minutes)","number"],
+["language","Language","text"],
+["status","Status","select",false,["draft","published","active","archived"]],
+["is_featured","Featured","checkbox"]
+]},
+categories:{
+title:"Movie Categories",
+table:"sgk_movie_categories",
+fields:[
+["name","Category name","text",true],
+["description","Description","textarea"]
+]},
+matches:{
+title:"Sports Matches",
+table:"sgk_sports_matches",
+fields:[
+["home_team_id","Home team ID","text"],
+["away_team_id","Away team ID","text"],
+["competition","Competition","text"],
+["venue","Venue","text"],
+["match_date","Match date","datetime-local"],
+["home_score","Home score","number"],
+["away_score","Away score","number"],
+["match_state","Match state","text"],
+["status","Status","select",false,["scheduled","live","published","completed","cancelled"]],
+["stream_url","External stream URL","url"],
+["stream_provider","Stream provider","text"],
+["stream_thumbnail_url","Stream thumbnail image","fileImage"],
+["stream_status","Stream status","text"]
+]},
+teams:{
+title:"Sports Teams",
+table:"sgk_sports_teams",
+fields:[
+["name","Team name","text",true],
+["logo_url","Team logo","fileImage"],
+["country","Country","text"],
+["league","League","text"],
+["description","Description","textarea"],
+["status","Status","select",false,["draft","published","active","archived"]]
+]},
+sportsnews:{
+title:"Sports News",
+table:"sgk_sports_news",
+fields:[
+["title","Title","text",true],
+["summary","Summary","textarea"],
+["content","Full article","textarea"],
+["image_url","Article image","fileImage"],
+["category","Category","text"],
+["is_featured","Featured","checkbox"],
+["status","Status","select",false,["draft","published","archived"]]
+]},
+artists:{
+title:"SHAGA MUSIC Artists",
+table:"sgk_artists",
+fields:[
+["name","Artist name","text",true],
+["stage_name","Stage name","text"],
+["biography","Biography","textarea"],
+["profile_image","Profile image","fileImage"],
+["cover_image","Cover image","fileImage"],
+["genre","Genre","text"],
+["country","Country","text"],
+["is_verified","Verified","checkbox"],
+["is_featured","Featured","checkbox"],
+["status","Status","select",false,["draft","active","published","archived"]]
+]},
+albums:{
+title:"SHAGA MUSIC Albums",
+table:"sgk_albums",
+fields:[
+["artist_id","Artist name","artist",true],
+["title","Album title","text",true],
+["description","Description","textarea"],
+["cover_image","Album cover image","fileImage"],
+["release_date","Release date","date"],
+["album_type","Album type","text"],
+["status","Status","select",false,["draft","active","published","archived"]]
+]},
+music:{
+title:"SHAGA MUSIC Library",
+table:"sgk_music_library",
+fields:[
+["artist_id","Artist name","artist",true],
+["album_id","Album name","album"],
+["title","Song title","text",true],
+["audio_url","Song audio file","fileAudio",true],
+["cover_image","Song cover image","fileImage"],
+["lyrics","Lyrics","textarea"],
+["genre","Genre","text"],
+["release_date","Release date","date"],
+["status","Status","select",false,["draft","published","active","archived"]],
+["is_featured","Featured","checkbox"]
+]},
+musicvideos:{
+title:"SHAGA MUSIC Videos",
+table:"sgk_music_videos",
+fields:[
+["artist_id","Artist name","artist",true],
+["song_id","Song name","song",true],
+["title","Video title","text",true],
+["video_url","Video file","fileVideo",true],
+["thumbnail_url","Video thumbnail image","fileImage"],
+["description","Description","textarea"],
+["status","Status","select",false,["draft","active","published","archived"]]
+]},
+videoarchive:{
+title:"Shared Video Archive",
+table:"sgk_video_archive",
+fields:[
+["world","World","select",true,["sports","music","entertainment"]],
+["title","Video title","text",true],
+["description","Description","textarea"],
+["video_url","Video file","fileVideo",true],
+["thumbnail_url","Thumbnail image","fileImage"],
+["category","Category","text"],
+["artist_id","Artist ID (optional)","text"],
+["status","Status","select",false,["draft","published","archived"]],
+["is_featured","Featured","checkbox"]
+]},
+allcontent:{
+title:"All Platform Content",
+table:"sgk_content",
+fields:[
+["world","World","select",true,["entertainment","sports","music"]],
+["content_type","Content type","text",true],
+["title","Title","text",true],
+["description","Description","textarea"],
+["poster_url","Poster image","fileImage"],
+["media_url","Media file (image, audio or video)","fileMedia"],
+["video_url","Video file","fileVideo"],
+["status","Status","select",false,["draft","published","archived"]],
+["metadata","Metadata JSON","textarea"]
+]}
+};
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function message(id,text,kind=""){
+const el=document.getElementById(id);
+if(!el)return;
+el.textContent=text;
+el.className="small-text "+kind;
+}
+
+function toggleMenu(){
+document.getElementById("sidebar").classList.toggle("open");
+}
+
+function safeFileName(name){
+return String(name||"file")
+.normalize("NFKD")
+.replace(/[^a-zA-Z0-9._-]/g,"_")
+.replace(/_+/g,"_")
+.slice(-100);
+}
+
+function makeStoragePath(folder,file){
+const uniqueId=crypto.randomUUID
+?crypto.randomUUID()
+:Date.now()+"_"+Math.random().toString(36).slice(2);
+return `admin/${folder}/${Date.now()}_${uniqueId}_${safeFileName(file.name)}`;
+}
+
+/* Android and desktop file-type detection */
+function getFileKind(file){
+const mime=String(file?.type||"").toLowerCase();
+const name=String(file?.name||"").toLowerCase();
+
+if(mime.startsWith("image/"))return "image";
+if(mime.startsWith("audio/"))return "audio";
+if(mime.startsWith("video/"))return "video";
+
+const ext=name.includes(".")?name.split(".").pop():"";
+
+const imageExt=["jpg","jpeg","png","gif","webp","avif","bmp","svg"];
+const audioExt=["mp3","wav","ogg","oga","m4a","aac","flac","opus","wma"];
+const videoExt=["mp4","webm","mov","m4v","mkv","avi","3gp","ogv"];
+
+if(imageExt.includes(ext))return "image";
+if(audioExt.includes(ext))return "audio";
+if(videoExt.includes(ext))return "video";
+
+return "unknown";
+}
+
+function validateUploadFile(file,type){
+if(!file)return;
+
+const kind=getFileKind(file);
+
+if(type==="fileImage"&&kind!=="image")
+throw new Error("Please choose a valid image file.");
+
+if(type==="fileAudio"&&kind!=="audio")
+throw new Error("Please choose a valid audio file.");
+
+if(type==="fileVideo"&&kind!=="video")
+throw new Error("Please choose a valid video file.");
+
+if(type==="fileMedia"&&kind==="unknown")
+throw new Error("Choose an image, audio or video file.");
+
+if(kind==="image"&&file.size>MAX_IMAGE_SIZE)
+throw new Error("Image is too large. Maximum size is 10 MB.");
+
+if(kind==="audio"&&file.size>MAX_AUDIO_SIZE)
+throw new Error("Audio is too large. Maximum size is 50 MB.");
+
+if(kind==="video"&&file.size>MAX_VIDEO_SIZE)
+throw new Error("Video is too large. Maximum size is 250 MB.");
+}
+
+function guessedContentType(file){
+const mime=String(file?.type||"").trim();
+if(mime&&mime!=="application/octet-stream")return mime;
+
+const ext=String(file?.name||"").toLowerCase().split(".").pop();
+
+const types={
+mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",
+oga:"audio/ogg",m4a:"audio/mp4",aac:"audio/aac",
+flac:"audio/flac",opus:"audio/opus",
+mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",
+m4v:"video/x-m4v",mkv:"video/x-matroska",
+jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",
+gif:"image/gif",webp:"image/webp",avif:"image/avif",
+bmp:"image/bmp",svg:"image/svg+xml"
+};
+
+return types[ext]||"application/octet-stream";
+}
+
+function storageErrorMessage(error,columnName){
+const msg=String(error?.message||error||"Unknown error");
+
+if(msg.toLowerCase().includes("failed to fetch")||error instanceof TypeError){
+return "Upload failed for "+columnName+": the browser could not reach Supabase Storage. Check your internet connection and try again.";
+}
+
+if(/row.level security|permission|not authorized|unauthorized|forbidden/i.test(msg)){
+return "Upload failed for "+columnName+": Supabase rejected the upload. Check that you are signed in as Super Admin and that the music bucket has the Super Admin INSERT policy.";
+}
+
+return "Upload failed for "+columnName+": "+msg;
+}
+
+async function uploadMusicFile(file,type,columnName){
+if(!file)return null;
+
+validateUploadFile(file,type);
+
+const kind=getFileKind(file);
+const folder=kind==="audio"?"audio":kind==="video"?"videos":"images";
+const path=makeStoragePath(folder,file);
+
+let result;
+
+try{
+result=await db.storage.from(MUSIC_STORAGE_BUCKET).upload(path,file,{
+cacheControl:"3600",
+contentType:guessedContentType(file),
+upsert:false
+});
+}catch(error){
+throw new Error(storageErrorMessage(error,columnName));
+}
+
+if(result.error){
+throw new Error(storageErrorMessage(result.error,columnName));
+}
+
+const publicResult=db.storage.from(MUSIC_STORAGE_BUCKET).getPublicUrl(result.data.path);
+
+if(!publicResult?.data?.publicUrl){
+throw new Error("The file uploaded, but Supabase did not return a public URL.");
+}
+
+return publicResult.data.publicUrl;
+}
+
+function showSelectedFile(input){
+const output=document.getElementById(input.name+"_file_status");
+if(!output)return;
+
+const file=input.files?.[0];
+
+if(!file){
+output.textContent="";
+return;
+}
+
+try{
+validateUploadFile(file,input.dataset.fileType);
+output.textContent="Selected: "+file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
+output.className="current-file";
+}catch(error){
+output.textContent=error.message;
+output.className="small-text error";
+input.value="";
+}
+}
+
+/* Music references */
+async function loadMusicReferenceData(){
+const [a,b,s]=await Promise.all([
+db.from("sgk_artists").select("id,name,stage_name").order("name"),
+db.from("sgk_albums").select("id,artist_id,title").order("title"),
+db.from("sgk_music_library").select("id,artist_id,album_id,title").order("title")
+]);
+
+if(a.error)throw a.error;
+if(b.error)throw b.error;
+if(s.error)throw s.error;
+
+musicReferenceData={
+artists:a.data||[],
+albums:b.data||[],
+songs:s.data||[]
+};
+}
+
+function artistDisplayName(a){
+return String(a.name||"").trim()||
+String(a.stage_name||"").trim()||
+"Unnamed artist";
+}
+
+function makeArtistOptions(id){
+return '<option value="">Choose an artist...</option>'+
+musicReferenceData.artists.map(a=>
+`<option value="${escapeHTML(a.id)}" ${String(id||"")===String(a.id)?"selected":""}>${escapeHTML(artistDisplayName(a))}</option>`
+).join("");
+}
+
+function makeAlbumOptions(artistId,id){
+return '<option value="">Choose an album...</option>'+
+musicReferenceData.albums
+.filter(a=>String(a.artist_id)===String(artistId))
+.map(a=>
+`<option value="${escapeHTML(a.id)}" ${String(id||"")===String(a.id)?"selected":""}>${escapeHTML(a.title)}</option>`
+).join("");
+}
+
+function makeSongOptions(artistId,id){
+return '<option value="">Choose a song...</option>'+
+musicReferenceData.songs
+.filter(s=>String(s.artist_id)===String(artistId))
+.map(s=>
+`<option value="${escapeHTML(s.id)}" ${String(id||"")===String(s.id)?"selected":""}>${escapeHTML(s.title)}</option>`
+).join("");
+}
+
+function refreshMusicDropdowns(){
+const artist=document.querySelector('#formFields select[name="artist_id"]');
+if(!artist)return;
+
+const id=artist.value;
+const album=document.querySelector('#formFields select[name="album_id"]');
+const song=document.querySelector('#formFields select[name="song_id"]');
+
+if(album){
+album.innerHTML=makeAlbumOptions(id,"");
+album.disabled=!id;
+}
+
+if(song){
+song.innerHTML=makeSongOptions(id,"");
+song.disabled=!id;
+}
+}
+
+/* Authentication */
+async function verifyAdmin(user){
+const {data,error}=await db.from("sgk_user_roles")
+.select("id,role,world_scope")
+.eq("user_id",user.id)
+.eq("role","super_admin")
+.maybeSingle();
+
+if(error)throw error;
+if(!data)throw new Error("This account does not have Super Admin permission.");
+
+return data;
+}
+
+async function finishLogin(user){
+if(!user)throw new Error("No authenticated user was returned.");
+
+currentUser=user;
+await verifyAdmin(user);
+
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("adminIdentity").textContent=user.email||"Super Admin";
+
+await openPage("dashboard");
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const button=document.getElementById("loginButton");
+button.disabled=true;
+button.textContent="Checking access...";
+message("loginMessage","");
+
+try{
+const {data,error}=await db.auth.signInWithPassword({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+});
+
+if(error)throw error;
+
+await finishLogin(data.user);
+
+}catch(error){
+message("loginMessage",error.message,"error");
+await db.auth.signOut();
+currentUser=null;
+}finally{
+button.disabled=false;
+button.textContent="Sign in with Email";
+}
+});
+
+document.getElementById("accessCodeForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const button=document.getElementById("accessCodeButton");
+button.disabled=true;
+button.textContent="Verifying code...";
+message("accessCodeMessage","");
+
+try{
+const {data,error}=await db.functions.invoke("admin-access-login",{
+body:{accessCode:document.getElementById("accessCode").value}
+});
+
+if(error)throw error;
+
+if(!data?.access_token||!data?.refresh_token){
+throw new Error(data?.error||"Access could not be granted.");
+}
+
+const {data:sessionData,error:sessionError}=await db.auth.setSession({
+access_token:data.access_token,
+refresh_token:data.refresh_token
+});
+
+if(sessionError)throw sessionError;
+
+await finishLogin(sessionData.user);
+document.getElementById("accessCode").value="";
+
+}catch(error){
+message("accessCodeMessage",error.message||"Access login failed.","error");
+await db.auth.signOut();
+currentUser=null;
+}finally{
+button.disabled=false;
+button.textContent="Sign in with Access Code";
+}
+});
+
+async function logout(){
+await db.auth.signOut();
+currentUser=null;
+
+document.getElementById("app").classList.add("hidden");
+document.getElementById("loginScreen").classList.remove("hidden");
+
+document.getElementById("email").value="";
+document.getElementById("password").value="";
+document.getElementById("accessCode").value="";
+
+message("loginMessage","");
+message("accessCodeMessage","");
+}
+
+/* Audit logs */
+function worldForTable(table){
+if(["sgk_movies","sgk_movie_categories"].includes(table))return "entertainment";
+
+if(["sgk_sports_matches","sgk_sports_news","sgk_sports_teams"].includes(table))return "sports";
+
+if(["sgk_artists","sgk_albums","sgk_music_library","sgk_music_videos"].includes(table))return "music";
+
+return null;
+}
+
+async function audit(action,table,targetId,details={}){
+if(!currentUser)return;
+
+try{
+const {error}=await db.from("sgk_audit_logs").insert({
+actor_id:currentUser.id,
+action,
+world:worldForTable(table),
+target_table:table,
+target_id:targetId?String(targetId):null,
+details
+});
+
+if(error)console.warn("Audit log could not be saved:",error.message);
+
+}catch(error){
+console.warn("Audit log could not be saved:",error.message);
+}
+}
+
+/* Navigation */
+document.querySelectorAll(".nav-btn").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+
+openPage(button.dataset.page);
+document.getElementById("sidebar").classList.remove("open");
+});
+});
+
+async function openPage(page){
+currentPage=page;
+pageSearch="";
+
+const area=document.getElementById("pageContent");
+area.innerHTML='<div class="empty">Loading...</div>';
+
+try{
+if(page==="dashboard")return await loadDashboard();
+if(page==="submissions")return await loadSubmissions();
+if(page==="roles")return await loadRoles();
+if(page==="logs")return await loadLogs();
+if(page==="settings")return await loadSettings();
+
+const config=configs[page];
+
+if(config)return await loadConfiguredTable(config);
+
+area.innerHTML='<div class="notice">Page not found.</div>';
+
+}catch(error){
+area.innerHTML=`<div class="notice error">${escapeHTML(error.message)}</div>`;
+}
+}
+
+async function safeCount(table,filters={}){
+try{
+let q=db.from(table).select("*",{count:"exact",head:true});
+
+for(const [c,v] of Object.entries(filters)){
+q=q.eq(c,v);
+}
+
+const {count,error}=await q;
+
+if(error)throw error;
+
+return count??0;
+
+}catch(error){
+console.warn("Count unavailable:",table,error.message);
+return "—";
+}
+}
+
+/* Dashboard */
+async function loadDashboard(){
+const area=document.getElementById("pageContent");
+
+const tables=[
+["Movies","sgk_movies"],
+["Sports matches","sgk_sports_matches"],
+["Sports teams","sgk_sports_teams"],
+["Music library","sgk_music_library"],
+["Artists","sgk_artists"],
+["Published videos","sgk_video_archive","published"]
+];
+
+const values=await Promise.all(
+tables.map(x=>safeCount(x[1],x[2]?{status:x[2]}:{}))
+);
+
+const submissions=await Promise.all([
+safeCount("sgk_submissions",{status:"pending"}),
+safeCount("sgk_music_submissions",{status:"pending"}),
+safeCount("sgk_video_submissions",{status:"pending"})
+]);
+
+const pendingTotal=submissions.every(x=>typeof x==="number")
+?submissions.reduce((a,b)=>a+b,0)
+:"—";
+
+area.innerHTML=`
+<div class="page-head">
+<div><h1>Dashboard</h1><p class="muted">SG KICK-UP platform overview</p></div>
+<button class="btn secondary" onclick="loadDashboard()">↻ Refresh</button>
+</div>
+
+<div class="stats">
+${tables.map((x,i)=>`
+<div class="stat">
+<div class="label">${escapeHTML(x[0])}</div>
+<div class="number">${values[i]}</div>
+</div>`).join("")}
+
+<div class="stat">
+<div class="label">Pending submissions</div>
+<div class="number">${pendingTotal}</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Administration status</h3>
+<div class="notice">You are signed in with a verified Super Admin role. Database actions remain protected by Supabase Row Level Security.</div>
+<div class="actions">
+<button class="btn" onclick="openPage('submissions')">Review submissions</button>
+<button class="btn secondary" onclick="openPage('roles')">Manage roles</button>
+<button class="btn secondary" onclick="openPage('allcontent')">Manage all content</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Storage information</h3>
+<p class="small-text">Images: maximum 10 MB · Audio: maximum 50 MB · Videos: maximum 250 MB. Your Supabase project and bucket limits may be lower.</p>
+</div>`;
+}
+
+/* Configured tables */
+async function loadConfiguredTable(config){
+activeConfig=config;
+
+const area=document.getElementById("pageContent");
+
+const {data,error}=await db.from(config.table)
+.select("*")
+.order("created_at",{ascending:false})
+.limit(200);
+
+if(error){
+const key=Object.keys(configs).find(k=>configs[k]===config);
+
+area.innerHTML=`
+<div class="page-head"><h1>${escapeHTML(config.title)}</h1></div>
+<div class="notice error">Could not load ${escapeHTML(config.table)}: ${escapeHTML(error.message)}</div>
+<button class="btn secondary" onclick="loadConfiguredTable(configs['${key}'])">Retry</button>`;
+return;
+}
+
+cachedRows=data||[];
+renderConfiguredTable();
+}
+
+function renderConfiguredTable(){
+if(!activeConfig)return;
+
+const config=activeConfig;
+
+const rows=cachedRows.filter(row=>
+JSON.stringify(row).toLowerCase().includes(pageSearch.toLowerCase())
+);
+
+const area=document.getElementById("pageContent");
+
+area.innerHTML=`
+<div class="page-head">
+<div>
+<h1>${escapeHTML(config.title)}</h1>
+<p class="muted">${escapeHTML(config.table)} · ${cachedRows.length} records loaded</p>
+</div>
+<button class="btn" onclick="openEditor()">＋ Add new</button>
+</div>
+
+<div class="panel">
+<div class="toolbar">
+<input placeholder="Search records..." value="${escapeHTML(pageSearch)}" oninput="searchConfigured(this.value)">
+<button class="btn secondary" onclick="loadConfiguredTable(activeConfig)">↻ Refresh</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Title / Name</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+<tbody>
+${rows.map(row=>`
+<tr>
+<td>${escapeHTML(row.title||row.name||row.stage_name||row.id)}</td>
+<td><span class="status ${escapeHTML(row.status||"")}">${escapeHTML(row.status||"—")}</span></td>
+<td>${escapeHTML(row.created_at?new Date(row.created_at).toLocaleDateString():"—")}</td>
+<td>
+<div class="actions">
+<button class="btn secondary small" onclick="editRecord('${escapeHTML(row.id)}')">Edit</button>
+<button class="btn danger small" onclick="deleteRecord('${escapeHTML(row.id)}')">Delete</button>
+</div>
+</td>
+</tr>`).join("")||'<tr><td colspan="4" class="empty">No records found.</td></tr>'}
+</tbody>
+</table>
+</div>
+</div>`;
+}
+
+function searchConfigured(value){
+pageSearch=value;
+renderConfiguredTable();
+}
+
+/* Record editor */
+async function openEditor(row=null){
+roleFormMode=false;
+editingId=row?.id||null;
+
+document.getElementById("modalTitle").textContent=editingId?"Edit record":"Create record";
+document.getElementById("formMessage").textContent="";
+
+const fields=document.getElementById("formFields");
+fields.innerHTML='<div class="empty">Preparing form...</div>';
+
+document.getElementById("modal").classList.remove("hidden");
+
+try{
+const needs=activeConfig.fields.some(f=>["artist","album","song"].includes(f[2]));
+
+if(needs)await loadMusicReferenceData();
+
+const artistId=row?.artist_id||"";
+
+fields.innerHTML=activeConfig.fields.map(field=>{
+const [name,label,type,required,options]=field;
+const value=row?.[name]??"";
+
+const full=["textarea","fileAudio","fileImage","fileVideo","fileMedia"].includes(type)?"full":"";
+
+let control="";
+
+if(type==="artist"){
+control=`<select name="${name}" ${required?"required":""}>${makeArtistOptions(value)}</select>`;
+
+}else if(type==="album"){
+control=`<select name="${name}" ${required?"required":""} ${artistId?"":"disabled"}>${makeAlbumOptions(artistId,value)}</select>`;
+
+}else if(type==="song"){
+control=`<select name="${name}" ${required?"required":""} ${artistId?"":"disabled"}>${makeSongOptions(artistId,value)}</select>`;
+
+}else if(type==="textarea"){
+control=`<textarea name="${name}" ${required?"required":""}>${escapeHTML(typeof value==="object"?JSON.stringify(value,null,2):value)}</textarea>`;
+
+}else if(type==="select"){
+control=`<select name="${name}" ${required?"required":""}>${(options||[]).map(o=>`<option value="${escapeHTML(o)}" ${value===o?"selected":""}>${escapeHTML(o)}</option>`).join("")}</select>`;
+
+}else if(type==="checkbox"){
+control=`
+<select name="${name}">
+<option value="false" ${value===false||value===""?"selected":""}>No</option>
+<option value="true" ${value===true?"selected":""}>Yes</option>
+</select>`;
+
+}else if(["fileAudio","fileImage","fileVideo","fileMedia"].includes(type)){
+let accept="";
+
+if(type==="fileAudio")accept=".mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,audio/*";
+if(type==="fileImage")accept=".jpg,.jpeg,.png,.gif,.webp,.avif,.bmp,image/*";
+if(type==="fileVideo")accept=".mp4,.webm,.mov,.m4v,.mkv,.avi,.3gp,video/*";
+if(type==="fileMedia")accept="image/*,audio/*,video/*";
+
+const existing=value
+?`<div class="current-file">Existing file: ${escapeHTML(value)}</div>`
+:"";
+
+const help=type==="fileAudio"
+?"Audio file · Maximum 50 MB"
+:type==="fileImage"
+?"Image file · Maximum 10 MB"
+:type==="fileVideo"
+?"Video file · Maximum 250 MB"
+:"Image 10 MB · Audio 50 MB · Video 250 MB";
+
+control=`
+<input name="${name}" type="file" accept="${accept}" data-file-type="${type}" ${required&&!value?"required":""} onchange="showSelectedFile(this)">
+<div class="file-help">${help}. Existing file will be kept if you do not choose a replacement.</div>
+<div id="${name}_file_status" class="current-file"></div>
+${existing}`;
+
+}else{
+let display=value;
+
+if(type==="datetime-local"&&value){
+const d=new Date(value);
+display=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+
+control=`<input name="${name}" type="${type}" value="${escapeHTML(display)}" ${required?"required":""}>`;
+}
+
+return `<div class="field ${full}">
+<label>${escapeHTML(label)}</label>
+${control}
+</div>`;
+}).join("");
+
+const artistSelect=fields.querySelector('select[name="artist_id"]');
+
+if(artistSelect){
+artistSelect.addEventListener("change",refreshMusicDropdowns);
+}
+
+}catch(error){
+fields.innerHTML=`
+<div class="notice error full">
+Could not load artist, album or song options: ${escapeHTML(error.message)}
+</div>`;
+
+message("formMessage","Check your Supabase permissions and try again.","error");
+}
+}
+
+function editRecord(id){
+const row=cachedRows.find(r=>String(r.id)===String(id));
+if(row)openEditor(row);
+}
+
+function closeModal(){
+document.getElementById("modal").classList.add("hidden");
+}
+
+/* Save records */
+document.getElementById("recordForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const button=document.getElementById("saveButton");
+button.disabled=true;
+message("formMessage","Preparing record...");
+
+try{
+const form=new FormData(e.target);
+
+if(roleFormMode){
+await saveRole(form);
+return;
+}
+
+if(!activeConfig)throw new Error("No content section selected.");
+
+const payload={};
+const pendingUploads=[];
+
+for(const field of activeConfig.fields){
+const [name,label,type]=field;
+
+if(["fileAudio","fileImage","fileVideo","fileMedia"].includes(type)){
+const file=form.get(name);
+const existing=cachedRows.find(r=>String(r.id)===String(editingId));
+
+payload[name]=existing?.[name]||null;
+
+if(file&&file.size>0){
+pendingUploads.push({name,label,type,file});
+}
+
+continue;
+}
+
+let value=form.get(name);
+
+if(type==="checkbox")value=value==="true";
+if(value==="")value=null;
+if(type==="number"&&value!==null)value=Number(value);
+if(type==="datetime-local"&&value)value=new Date(value).toISOString();
+
+if(name==="metadata"&&value){
+try{
+value=JSON.parse(value);
+}catch{
+throw new Error("Metadata must be valid JSON.");
+}
+}
+
+payload[name]=value;
+}
+
+for(let i=0;i<pendingUploads.length;i++){
+const u=pendingUploads[i];
+
+message(
+"formMessage",
+`Uploading ${u.label} (${i+1}/${pendingUploads.length})...`
+);
+
+payload[u.name]=await uploadMusicFile(u.file,u.type,u.name);
+}
+
+message("formMessage","Saving record...");
+
+const createdByTables=[
+"sgk_movies",
+"sgk_sports_matches",
+"sgk_sports_teams",
+"sgk_sports_news",
+"sgk_artists",
+"sgk_video_archive",
+"sgk_content"
+];
+
+if(!editingId&&createdByTables.includes(activeConfig.table)){
+payload.created_by=currentUser.id;
+}
+
+if(activeConfig.table==="sgk_content"){
+payload.updated_by=currentUser.id;
+}
+
+let result;
+
+if(editingId){
+result=await db.from(activeConfig.table)
+.update(payload)
+.eq("id",editingId)
+.select("id")
+.single();
+}else{
+result=await db.from(activeConfig.table)
+.insert(payload)
+.select("id")
+.single();
+}
+
+if(result.error)throw result.error;
+
+await audit(
+editingId?"update":"create",
+activeConfig.table,
+result.data?.id||editingId,
+{changed_fields:Object.keys(payload)}
+);
+
+closeModal();
+await loadConfiguredTable(activeConfig);
+
+}catch(error){
+message("formMessage",error.message||"Could not save record.","error");
+}finally{
+button.disabled=false;
+}
+});
+
+async function deleteRecord(id){
+if(!confirm("Delete this record permanently? This cannot be undone."))return;
+
+const {error}=await db.from(activeConfig.table).delete().eq("id",id);
+
+if(error){
+alert("Delete failed: "+error.message);
+return;
+}
+
+await audit("delete",activeConfig.table,id);
+await loadConfiguredTable(activeConfig);
+}
+
+/* SUBMISSIONS */
+async function loadSubmissions(){
+const area=document.getElementById("pageContent");
+
+area.innerHTML=`
+<div class="page-head"><h1>Submissions</h1></div>
+<div class="empty">Loading submissions...</div>`;
+
+const defs=[
+{
+table:"sgk_submissions",
+label:"Platform",
+fields:"id,world,content_type,title,status,submitted_by,created_at"
+},
+{
+table:"sgk_music_submissions",
+label:"Music",
+fields:"id,title,artist_name,status,user_id,created_at"
+},
+{
+table:"sgk_video_submissions",
+label:"Video",
+fields:"id,world,title,status,submitted_by,created_at"
+}
+];
+
+const results=await Promise.all(
+defs.map(async d=>{
+const r=await db.from(d.table)
+.select(d.fields)
+.order("created_at",{ascending:false})
+.limit(200);
+
+return {...d,data:r.data||[],error:r.error};
+})
+);
+
+window.submissionData=results.flatMap(r=>
+r.data.map(row=>({...row,_table:r.table,_label:r.label}))
+);
+
+const failures=results.filter(r=>r.error);
+
+area.innerHTML=`
+<div class="page-head">
+<div>
+<h1>Submissions</h1>
+<p class="muted">Review content submitted by users</p>
+</div>
+<button class="btn secondary" onclick="loadSubmissions()">↻ Refresh</button>
+</div>
+
+${failures.map(f=>`
+<div class="notice error">
+${escapeHTML(f.table)}: ${escapeHTML(f.error.message)}
+</div>`).join("")}
+
+<div class="panel">
+<div class="toolbar">
+<input id="submissionSearch" placeholder="Search submissions..." oninput="filterSubmissions()">
+<select id="submissionFilter" onchange="filterSubmissions()" style="max-width:180px">
+<option value="">All statuses</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Type</th><th>World</th><th>Title</th><th>Status</th><th>Date</th><th>Actions</th>
+</tr>
+</thead>
+<tbody id="submissionRows"></tbody>
+</table>
+</div>
+</div>`;
+
+filterSubmissions();
+}
+
+function filterSubmissions(){
+const search=(document.getElementById("submissionSearch")?.value||"").toLowerCase();
+const status=document.getElementById("submissionFilter")?.value||"";
+
+const rows=(window.submissionData||[]).filter(r=>
+(!status||r.status===status)&&
+JSON.stringify(r).toLowerCase().includes(search)
+);
+
+const body=document.getElementById("submissionRows");
+if(!body)return;
+
+body.innerHTML=rows.map(r=>`
+<tr>
+<td>${escapeHTML(r._label)}</td>
+<td>${escapeHTML(r.world||"music")}</td>
+<td>${escapeHTML(r.title)}</td>
+<td><span class="status ${escapeHTML(r.status||"")}">${escapeHTML(r.status||"—")}</span></td>
+<td>${escapeHTML(r.created_at?new Date(r.created_at).toLocaleDateString():"—")}</td>
+<td>
+<div class="actions">
+<button class="btn success small" onclick="reviewSubmission('${escapeHTML(r._table)}','${escapeHTML(r.id)}','approved')">Approve</button>
+<button class="btn danger small" onclick="reviewSubmission('${escapeHTML(r._table)}','${escapeHTML(r.id)}','rejected')">Reject</button>
+</div>
+</td>
+</tr>`).join("")||'<tr><td colspan="6" class="empty">No matching submissions.</td></tr>';
+}
+
+/* Match a submitted artist name to an existing artist */
+function normalizeArtistName(value){
+return String(value||"").trim().toLowerCase().replace(/\s+/g," ");
+}
+
+async function findSubmittedArtist(artistName){
+if(!artistName||!String(artistName).trim())return null;
+
+const {data,error}=await db.from("sgk_artists")
+.select("id,name,stage_name")
+.limit(500);
+
+if(error)throw error;
+
+const wanted=normalizeArtistName(artistName);
+
+const match=(data||[]).find(a=>
+normalizeArtistName(a.name)===wanted||
+normalizeArtistName(a.stage_name)===wanted
+);
+
+return match?.id||null;
+}
+
+/*
+ * Publish a music submission into sgk_music_library.
+ * submission_id is checked first so repeated approvals do not
+ * create another library record for the same submission.
+ */
+async function publishMusicSubmission(submission){
+const {data:existing,error:lookupError}=await db.from("sgk_music_library")
+.select("id,submission_id")
+.eq("submission_id",submission.id)
+.maybeSingle();
+
+if(lookupError)throw lookupError;
+
+const artistId=await findSubmittedArtist(submission.artist_name);
+
+const libraryPayload={
+title:submission.title,
+artist_id:artistId,
+album_id:null,
+audio_url:submission.audio_url,
+cover_image:submission.cover_image||null,
+lyrics:null,
+genre:null,
+release_date:null,
+status:"published",
+is_featured:false,
+submission_id:submission.id
+};
+
+if(existing){
+const {error}=await db.from("sgk_music_library")
+.update(libraryPayload)
+.eq("id",existing.id);
+
+if(error)throw error;
+
+return {id:existing.id,alreadyExisted:true};
+}
+
+const {data,error}=await db.from("sgk_music_library")
+.insert(libraryPayload)
+.select("id")
+.single();
+
+if(error)throw error;
+
+return {id:data.id,alreadyExisted:false};
+}
+
+async function reviewSubmission(table,id,status){
+if(!["sgk_submissions","sgk_music_submissions","sgk_video_submissions"].includes(table))return;
+
+const submission=(window.submissionData||[]).find(
+r=>r._table===table&&String(r.id)===String(id)
+);
+
+if(!submission){
+alert("Submission could not be found. Refresh the page and try again.");
+return;
+}
+
+if(submission.status==="approved"&&status==="approved"){
+alert("This submission is already approved.");
+return;
+}
+
+const note=prompt(
+status==="approved"?"Optional approval note:":"Reason for rejection:"
+);
+
+if(note===null)return;
+
+try{
+if(table==="sgk_music_submissions"&&status==="approved"){
+if(!submission.audio_url){
+throw new Error("This music submission has no audio URL. It cannot be published.");
+}
+
+await publishMusicSubmission(submission);
+}
+
+const payload={
+status,
+reviewed_by:currentUser.id,
+reviewed_at:new Date().toISOString()
+};
+
+if(table==="sgk_music_submissions"){
+payload.admin_note=note||null;
+}else{
+payload.moderator_note=note||null;
+}
+
+const {error}=await db.from(table)
+.update(payload)
+.eq("id",id);
+
+if(error)throw error;
+
+await audit(status,table,id,{
+note,
+published_to_library:table==="sgk_music_submissions"&&status==="approved"
+});
+
+alert(
+status==="approved"
+?(table==="sgk_music_submissions"
+?"Music approved and published to SHAGA MUSIC."
+:"Submission approved.")
+:"Submission rejected."
+);
+
+await loadSubmissions();
+
+}catch(error){
+alert("Review failed: "+error.message);
+}
+}
+
+/* USERS AND ROLES */
+async function loadRoles(){
+const area=document.getElementById("pageContent");
+
+area.innerHTML=`
+<div class="page-head"><h1>Users & Roles</h1></div>
+<div class="empty">Loading roles...</div>`;
+
+const {data,error}=await db.from("sgk_user_roles")
+.select("id,user_id,role,world_scope,created_at")
+.order("created_at",{ascending:false})
+.limit(300);
+
+if(error){
+area.innerHTML=`
+<div class="page-head"><h1>Users & Roles</h1></div>
+<div class="notice error">${escapeHTML(error.message)}</div>`;
+return;
+}
+
+window.roleRows=data||[];
+
+area.innerHTML=`
+<div class="page-head">
+<div>
+<h1>Users & Roles</h1>
+<p class="muted">Manage platform administrator permissions</p>
+</div>
+<button class="btn" onclick="openRoleEditor()">＋ Assign role</button>
+</div>
+
+<div class="notice">
+This page manages entries in sgk_user_roles. It does not create Supabase Auth accounts or change passwords.
+</div>
+
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>User ID</th><th>Role</th><th>World scope</th><th>Created</th><th>Action</th></tr>
+</thead>
+<tbody>
+${window.roleRows.map(r=>`
+<tr>
+<td>${escapeHTML(r.user_id)}</td>
+<td>${escapeHTML(r.role)}</td>
+<td>${escapeHTML(Array.isArray(r.world_scope)?r.world_scope.join(", "):"—")}</td>
+<td>${escapeHTML(r.created_at?new Date(r.created_at).toLocaleDateString():"—")}</td>
+<td><button class="btn danger small" onclick="removeRole('${escapeHTML(r.id)}','${escapeHTML(r.user_id)}')">Revoke</button></td>
+</tr>`).join("")||'<tr><td colspan="5" class="empty">No roles found.</td></tr>'}
+</tbody>
+</table>
+</div>
+</div>`;
+}
+
+function openRoleEditor(){
+roleFormMode=true;
+
+document.getElementById("modalTitle").textContent="Assign administrator role";
+document.getElementById("formMessage").textContent="";
+
+document.getElementById("formFields").innerHTML=`
+<div class="field full">
+<label>User UUID</label>
+<input name="user_id" required placeholder="Paste the existing Supabase user UUID">
+</div>
+
+<div class="field">
+<label>Role</label>
+<select name="role">
+<option value="world_admin">World Admin</option>
+<option value="moderator">Moderator</option>
+<option value="music_admin">Music Admin</option>
+<option value="sports_admin">Sports Admin</option>
+<option value="entertainment_admin">Entertainment Admin</option>
+</select>
+</div>
+
+<div class="field">
+<label>World scope</label>
+<select name="world_scope">
+<option value="all">All worlds</option>
+<option value="entertainment">Entertainment</option>
+<option value="sports">Sports</option>
+<option value="music">SHAGA MUSIC</option>
+</select>
+</div>`;
+
+activeConfig=null;
+editingId=null;
+
+document.getElementById("modal").classList.remove("hidden");
+}
+
+async function removeRole(id,userId){
+if(userId===currentUser.id){
+alert("You cannot revoke your own role from this screen.");
+return;
+}
+
+if(!confirm("Revoke this administrator role?"))return;
+
+const {error}=await db.from("sgk_user_roles").delete().eq("id",id);
+
+if(error){
+alert("Could not revoke role: "+error.message);
+return;
+}
+
+await audit("revoke_role","sgk_user_roles",id,{user_id:userId});
+await loadRoles();
+}
+
+async function saveRole(form){
+const userId=form.get("user_id")?.trim();
+const role=form.get("role");
+const scope=form.get("world_scope");
+
+if(!userId)throw new Error("Enter a user UUID.");
+
+const world_scope=scope==="all"
+?["entertainment","sports","music"]
+:[scope];
+
+const {data,error}=await db.from("sgk_user_roles")
+.insert({
+user_id:userId,
+role,
+world_scope,
+created_by:currentUser.id
+})
+.select("id")
+.single();
+
+if(error)throw error;
+
+await audit("assign_role","sgk_user_roles",data.id,{
+user_id:userId,role,world_scope
+});
+
+closeModal();
+await loadRoles();
+}
+
+/* ACTIVITY LOGS */
+async function loadLogs(){
+const area=document.getElementById("pageContent");
+
+area.innerHTML=`
+<div class="page-head"><h1>Activity Logs</h1></div>
+<div class="empty">Loading logs...</div>`;
+
+const {data,error}=await db.from("sgk_audit_logs")
+.select("id,actor_id,action,world,target_table,target_id,details,created_at")
+.order("created_at",{ascending:false})
+.limit(200);
+
+if(error){
+area.innerHTML=`
+<div class="page-head"><h1>Activity Logs</h1></div>
+<div class="notice error">${escapeHTML(error.message)}</div>`;
+return;
+}
+
+area.innerHTML=`
+<div class="page-head">
+<div>
+<h1>Activity Logs</h1>
+<p class="muted">Recent administrator activity</p>
+</div>
+<button class="btn secondary" onclick="loadLogs()">↻ Refresh</button>
+</div>
+
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Action</th><th>World</th><th>Table</th><th>Target</th><th>Actor</th><th>Date</th></tr>
+</thead>
+<tbody>
+${(data||[]).map(r=>`
+<tr>
+<td>${escapeHTML(r.action)}</td>
+<td>${escapeHTML(r.world||"—")}</td>
+<td>${escapeHTML(r.target_table||"—")}</td>
+<td>${escapeHTML(r.target_id||"—")}</td>
+<td>${escapeHTML(r.actor_id||"—")}</td>
+<td>${escapeHTML(r.created_at?new Date(r.created_at).toLocaleString():"—")}</td>
+</tr>`).join("")||'<tr><td colspan="6" class="empty">No logs found.</td></tr>'}
+</tbody>
+</table>
+</div>
+</div>`;
+}
+
+/* PLATFORM SETTINGS */
+async function loadSettings(){
+const area=document.getElementById("pageContent");
+
+const {data,error}=await db.from("sgk_site_settings")
+.select("id,world,setting_key,setting_value,updated_by,updated_at")
+.order("world")
+.limit(200);
+
+area.innerHTML=`
+<div class="page-head">
+<div>
+<h1>Platform Settings</h1>
+<p class="muted">Existing SG KICK-UP settings</p>
+</div>
+<button class="btn secondary" onclick="loadSettings()">↻ Refresh</button>
+</div>
+
+${error?`<div class="notice error">${escapeHTML(error.message)}</div>`:""}
+
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>World</th><th>Setting</th><th>Value</th><th>Updated</th></tr>
+</thead>
+<tbody>
+${(data||[]).map(r=>`
+<tr>
+<td>${escapeHTML(r.world)}</td>
+<td>${escapeHTML(r.setting_key)}</td>
+<td>${escapeHTML(JSON.stringify(r.setting_value))}</td>
+<td>${escapeHTML(r.updated_at?new Date(r.updated_at).toLocaleString():"—")}</td>
+</tr>`).join("")||'<tr><td colspan="4" class="empty">No settings available.</td></tr>'}
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="notice">
+Settings are read-only in this build. Editing can be added after confirming setting formats and permissions.
+</div>`;
+}
+
+/* Restore existing session */
+(async()=>{
+try{
+const {data,error}=await db.auth.getSession();
+
+if(error)throw error;
+
+const user=data?.session?.user;
+
+if(!user)return;
+
+await finishLogin(user);
+
+}catch(error){
+await db.auth.signOut();
+currentUser=null;
+console.warn("Session not authorized:",error.message);
+}
+})();
+</script>
+</body>
+</html>
