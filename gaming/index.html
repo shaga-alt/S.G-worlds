@@ -1,0 +1,1213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111c">
+<title>SG KICK-UP | Sports Network 2.0</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#07111c;--surface:#0d1a28;--surface2:#122437;
+ --surface3:#1a3045;--line:#20394f;--text:#f2f7fc;
+ --muted:#91a6b9;--green:#32e59b;--blue:#36a8ff;
+ --purple:#a58bff;--red:#ff5e73;--gold:#f4c66b;
+ --soft:rgba(50,229,155,.12);
+}
+[data-theme="light"]{
+ --bg:#eef3f8;--surface:#fff;--surface2:#f5f8fb;
+ --surface3:#e7eef5;--line:#d9e3ec;--text:#122033;
+ --muted:#62758a;--green:#078c59;--blue:#087dcc;
+ --purple:#7556d9;--red:#d83e59;--gold:#a87913;
+ --soft:rgba(7,140,89,.1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:13px/1.5 Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:76px;background:var(--surface);
+ border-right:1px solid var(--line);display:flex;flex-direction:column;
+ align-items:center;padding:14px 8px;gap:12px;z-index:20
+}
+.logo{
+ width:43px;height:43px;border-radius:14px;
+ background:linear-gradient(135deg,var(--green),var(--blue));
+ color:#06131c;display:grid;place-items:center;font-size:22px;font-weight:1000
+}
+.brand{text-align:center;font-size:8px;font-weight:900;letter-spacing:1px}
+.brand span{display:block;color:var(--green)}
+.side-nav{display:flex;flex-direction:column;align-items:center;
+ gap:5px;overflow:auto;flex:1;width:100%}
+.navbtn{
+ width:46px;height:42px;border:0;border-radius:12px;
+ background:transparent;color:var(--muted);font-size:19px
+}
+.navbtn:hover,.navbtn.active{background:var(--soft);color:var(--green)}
+.topbar{
+ height:68px;margin-left:76px;position:sticky;top:0;
+ background:rgba(7,17,28,.94);backdrop-filter:blur(15px);
+ border-bottom:1px solid var(--line);z-index:15
+}
+[data-theme="light"] .topbar{background:rgba(238,243,248,.94)}
+.topinner{height:100%;display:flex;align-items:center;gap:15px;padding:0 24px}
+.top-title{min-width:150px}
+.top-title strong{display:block;font-size:14px}
+.top-title small{color:var(--muted);font-size:10px}
+.search{flex:1;max-width:470px}
+.search input{
+ width:100%;height:38px;padding:0 13px;background:var(--surface);
+ border:1px solid var(--line);border-radius:10px;color:var(--text)
+}
+.actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;
+ place-items:center;background:var(--surface3);color:var(--green);font-weight:900}
+main{margin-left:76px;max-width:1750px;padding:23px 25px 70px}
+.view{display:none}.view.active{display:block}
+.head{display:flex;justify-content:space-between;align-items:flex-end;
+ gap:14px;margin-bottom:19px}
+.eyebrow{font-size:9px;color:var(--green);font-weight:900;
+ letter-spacing:1.6px;text-transform:uppercase}
+.head h1{font-size:27px;margin:4px 0;font-weight:900;letter-spacing:-.5px}
+.head p{margin:0;color:var(--muted);font-size:11px}
+.panel,.stat,.tile,.profile,.match-card,.info{
+ background:var(--surface);border:1px solid var(--line);
+ border-radius:13px;overflow:hidden
+}
+.panelhead{padding:14px 16px;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panelhead h2{font-size:12px;margin:0}
+.panelhead p{font-size:9px;color:var(--muted);margin:3px 0 0}
+.body{padding:14px 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:11px;margin-bottom:15px}
+.stat{padding:14px;min-height:82px}
+.stat label{font-size:10px;color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:4px}
+.stat small{font-size:9px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:14px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stack{display:grid;gap:14px}
+.sportgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:13px}
+.tile{padding:14px;cursor:pointer;transition:.2s}
+.tile:hover{transform:translateY(-2px);border-color:var(--green)}
+.tile .emoji{font-size:24px}
+.tile b{display:block;font-size:11px;margin-top:7px}
+.tile small{color:var(--muted);font-size:9px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{
+ background:var(--surface);border:1px solid var(--line);
+ border-radius:8px;padding:9px 10px;color:var(--text);font-size:11px
+}
+.toolbar input{min-width:150px}
+.primary,.secondary,.tab{
+ border:1px solid var(--line);border-radius:8px;padding:9px 12px;
+ background:var(--surface2);color:var(--text);font-size:10px;font-weight:800
+}
+.primary{background:var(--green);border-color:var(--green);color:#061a12}
+.primary:hover{filter:brightness(1.08)}
+.secondary:hover,.tab:hover{border-color:var(--green)}
+.tab.active{color:var(--green);border-color:var(--green);background:var(--soft)}
+.pill{font-size:9px;font-weight:850;border-radius:30px;
+ background:var(--surface3);color:var(--muted);padding:5px 9px}
+.live-pill{background:rgba(255,94,115,.13);color:var(--red)}
+.notice{background:var(--surface2);border:1px solid var(--line);
+ border-radius:9px;padding:11px;color:var(--muted);font-size:10px}
+.empty{padding:28px 15px;text-align:center;color:var(--muted);font-size:11px}
+.match-list{display:grid;gap:9px;padding:13px}
+.match-card{padding:13px;cursor:pointer;transition:.2s}
+.match-card:hover{border-color:var(--green);transform:translateY(-1px)}
+.match-top{display:flex;justify-content:space-between;gap:8px;
+ align-items:center;color:var(--muted);font-size:9px;margin-bottom:12px}
+.match-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.team-name{font-size:12px;font-weight:850}
+.team-name:last-child{text-align:right}
+.match-score{font-size:17px;font-weight:950;text-align:center}
+.match-bottom{display:flex;justify-content:space-between;gap:8px;
+ margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
+ color:var(--muted);font-size:9px}
+.watch-label{color:var(--green);font-weight:900}
+.field{display:grid;gap:5px}
+.field label{font-size:9px;color:var(--muted);font-weight:800}
+.field input,.field select,.field textarea{width:100%}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:15px}
+.full{grid-column:1/-1}
+.field textarea{resize:vertical}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+.video{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--surface)}
+.video iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.video-text{padding:11px;font-size:10px}
+.video-text small{display:block;color:var(--muted);margin-top:4px}
+.tablewrap{overflow:auto}
+.data{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10px}
+.data th{background:var(--surface2);color:var(--muted);font-size:8px;
+ letter-spacing:.5px;padding:10px;text-align:left}
+.data td{padding:10px;border-bottom:1px solid var(--line)}
+.data tr:hover td{background:var(--surface2)}
+.profilegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.profile{padding:15px;text-align:center}
+.profile b{display:block;font-size:11px}
+.profile small{color:var(--muted);font-size:9px}
+.detail-hero{
+ background:radial-gradient(circle at 50% 0%,rgba(50,229,155,.16),transparent 55%),var(--surface);
+ border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:14px
+}
+.detail-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+ gap:15px;text-align:center;margin:22px auto;max-width:650px}
+.detail-team strong{display:block;font-size:18px;margin-top:8px}
+.detail-team .crest{font-size:38px}
+.detail-score{font-size:31px;font-weight:1000}
+.detail-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.watch-button{width:100%;max-width:360px;margin:18px auto 0;display:block;
+ padding:14px;font-size:12px}
+.player-wrap{background:#000;border-radius:13px;overflow:hidden}
+.player-wrap iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.mobile-nav{display:none}
+.footer{margin-left:76px;border-top:1px solid var(--line);
+ padding:14px 25px 22px;color:var(--muted);font-size:9px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--surface3);
+ padding:12px 15px;border:1px solid var(--line);border-radius:9px;
+ display:none;z-index:50;max-width:90vw}
+.toast.show{display:block}
+.hidden{display:none!important}
+.status-pending{color:var(--gold)}
+.status-approved{color:var(--green)}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .sidebar{display:none}.topbar{margin:0;height:58px}
+ .topinner{padding:0 11px;gap:8px}.top-title{min-width:82px}
+ .top-title small{display:none}.top-title strong{font-size:12px}
+ .topinner .search input{font-size:10px}
+ .actions .secondary{display:none}
+ main{margin:0;padding:15px 11px 88px}
+ .grid2,.twocol{grid-template-columns:1fr}
+ .sportgrid{grid-template-columns:repeat(2,1fr)}
+ .profilegrid{grid-template-columns:repeat(2,1fr)}
+ .video-grid{grid-template-columns:1fr 1fr}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;
+  z-index:30;justify-content:space-around;background:var(--surface);
+  border-top:1px solid var(--line);padding:7px 3px}
+ .mobile-nav button{border:0;background:none;color:var(--muted);font-size:9px}
+ .mobile-nav button span{display:block;font-size:18px}
+ .mobile-nav button.active{color:var(--green)}
+ .footer{margin:0;padding-bottom:78px}
+}
+@media(max-width:430px){
+ .video-grid{grid-template-columns:1fr}
+ .formgrid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .head h1{font-size:23px}
+ .detail-teams{gap:5px}.detail-team strong{font-size:13px}
+ .detail-score{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+<aside class="sidebar">
+ <div class="logo">K</div>
+ <div class="brand">SG<span>KICK-UP</span></div>
+ <nav class="side-nav">
+  <button class="navbtn active" data-view="home" title="Home">⌂</button>
+  <button class="navbtn" data-view="matches" title="Match Centre">▣</button>
+  <button class="navbtn" data-view="football" title="Football">⚽</button>
+  <button class="navbtn" data-view="basketball" title="Basketball">🏀</button>
+  <button class="navbtn" data-view="tennis" title="Tennis">🎾</button>
+  <button class="navbtn" data-view="cricket" title="Cricket">🏏</button>
+  <button class="navbtn" data-view="rugby" title="Rugby">🏉</button>
+  <button class="navbtn" data-view="volleyball" title="Volleyball">🏐</button>
+  <button class="navbtn" data-view="live" title="Watch Live">🔴</button>
+  <button class="navbtn" data-view="pastgames" title="Past Games">▶</button>
+  <button class="navbtn" data-view="news" title="Sports News">▤</button>
+  <button class="navbtn" data-view="teams" title="Teams">🛡</button>
+  <button class="navbtn" data-view="players" title="Players">♙</button>
+  <button class="navbtn" data-view="mysports" title="My Sports">♥</button>
+  <button class="navbtn" data-view="fanzone" title="Fan Zone">☷</button>
+ </nav>
+ <button class="navbtn" data-view="account" title="Account">◎</button>
+</aside>
+
+<header class="topbar">
+ <div class="topinner">
+  <div class="top-title">
+   <strong id="pageTitle">Overview</strong>
+   <small>SG KICK-UP Sports Network</small>
+  </div>
+  <div class="search">
+   <input id="globalSearch" placeholder="Search matches, teams, sports...">
+  </div>
+  <div class="actions">
+   <button class="secondary" id="themeBtn">☼ Theme</button>
+   <button class="secondary" data-view="account" id="accountBtn">Sign in</button>
+   <div class="avatar" id="avatar">K</div>
+  </div>
+ </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section class="view active" id="view-home">
+ <div class="head">
+  <div>
+   <div class="eyebrow">The future of sports</div>
+   <h1>Sports Network</h1>
+   <p>Your destination for matches, sports videos and global competitions.</p>
+  </div>
+  <button class="primary" data-view="addmatch">＋ Add Match</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><label>Sports</label><strong>06</strong><small>Across the network</small></div>
+  <div class="stat"><label>Public matches</label><strong id="publicMatchCount">00</strong><small>Approved matches</small></div>
+  <div class="stat"><label>Live streams</label><strong id="overviewVideoCount">00</strong><small>Approved videos</small></div>
+  <div class="stat"><label>My submissions</label><strong id="myMatchCount">00</strong><small>Pending and approved</small></div>
+ </div>
+
+ <div class="grid2">
+  <div class="stack">
+   <section class="panel">
+    <div class="panelhead">
+     <div><h2>Match Centre</h2><p>Follow matches across all sports</p></div>
+     <button class="tab" data-view="matches">VIEW ALL →</button>
+    </div>
+    <div class="toolbar">
+     <button class="tab active" data-match-filter="all">All</button>
+     <button class="tab" data-match-filter="live">Live</button>
+     <button class="tab" data-match-filter="upcoming">Upcoming</button>
+     <button class="tab" data-match-filter="finished">Finished</button>
+    </div>
+    <div id="homeMatches" class="match-list">
+     <div class="empty">No approved matches yet. Be the first to submit a match.</div>
+    </div>
+   </section>
+
+   <section class="panel">
+    <div class="panelhead">
+     <div><h2>Sports World</h2><p>Explore the six sports</p></div>
+    </div>
+    <div class="sportgrid">
+     <div class="tile" data-view="football"><span class="emoji">⚽</span><b>Football</b><small>Matches and competitions</small></div>
+     <div class="tile" data-view="basketball"><span class="emoji">🏀</span><b>Basketball</b><small>Games and standings</small></div>
+     <div class="tile" data-view="tennis"><span class="emoji">🎾</span><b>Tennis</b><small>Tournaments</small></div>
+     <div class="tile" data-view="cricket"><span class="emoji">🏏</span><b>Cricket</b><small>Scores and fixtures</small></div>
+     <div class="tile" data-view="rugby"><span class="emoji">🏉</span><b>Rugby</b><small>Fixtures and tables</small></div>
+     <div class="tile" data-view="volleyball"><span class="emoji">🏐</span><b>Volleyball</b><small>Matches and rankings</small></div>
+    </div>
+   </section>
+  </div>
+
+  <div class="stack">
+   <section class="panel">
+    <div class="panelhead"><div><h2>Join the Network</h2><p>Share a match with the community</p></div></div>
+    <div class="body stack">
+     <div class="notice">Submit match information and a public video link. Matches are reviewed before appearing in the public Match Centre.</div>
+     <button class="primary" data-view="addmatch">＋ Submit a Match</button>
+     <button class="secondary" data-view="mysubmissions">My Match Submissions</button>
+    </div>
+   </section>
+   <section class="panel">
+    <div class="panelhead"><div><h2>Sports TV</h2><p>Live streams and completed games</p></div></div>
+    <div class="body stack">
+     <button class="primary" data-view="live">🔴 Watch Live Streams</button>
+     <button class="secondary" data-view="pastgames">▶ Past Games Library</button>
+    </div>
+   </section>
+   <section class="panel">
+    <div class="panelhead"><div><h2>Sports News</h2><p>Editorial centre</p></div><span class="pill">COMING SOON</span></div>
+    <div class="body">
+     <div class="notice">Match reports, competition updates and sports stories will appear here when a verified news source is connected.</div>
+    </div>
+   </section>
+  </div>
+ </div>
+</section>
+
+<!-- MATCH CENTRE -->
+<section class="view" id="view-matches">
+ <div class="head">
+  <div><div class="eyebrow">Fixtures and results</div><h1>Match Centre</h1>
+  <p>Find a match, open its details and watch available coverage.</p></div>
+  <button class="primary" data-view="addmatch">＋ Add Match</button>
+ </div>
+ <section class="panel">
+  <div class="toolbar">
+   <input id="matchSearch" placeholder="Search teams or competition">
+   <select id="matchSport">
+    <option value="all">All sports</option><option>Football</option>
+    <option>Basketball</option><option>Tennis</option><option>Cricket</option>
+    <option>Rugby</option><option>Volleyball</option>
+   </select>
+   <select id="matchStatus">
+    <option value="all">All statuses</option><option value="live">Live</option>
+    <option value="upcoming">Upcoming</option><option value="finished">Finished</option>
+   </select>
+  </div>
+  <div id="allMatches" class="match-list">
+   <div class="empty">No approved matches available yet.</div>
+  </div>
+ </section>
+</section>
+
+<!-- ADD MATCH -->
+<section class="view" id="view-addmatch">
+ <div class="head">
+  <div><div class="eyebrow">Community match submissions</div><h1>Add Match</h1>
+  <p>Share a match with the SG KICK-UP Sports Network.</p></div>
+  <span class="pill">REVIEW REQUIRED</span>
+ </div>
+ <div class="twocol">
+  <section class="panel">
+   <div class="panelhead"><div><h2>Match Information</h2><p>Complete the details below</p></div></div>
+   <form id="matchForm" class="formgrid">
+    <div class="field">
+     <label>Sport *</label>
+     <select id="newSport" required>
+      <option value="">Choose sport</option>
+      <option>Football</option><option>Basketball</option>
+      <option>Tennis</option><option>Cricket</option>
+      <option>Rugby</option><option>Volleyball</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Competition / League *</label>
+     <input id="newCompetition" maxlength="120" required placeholder="Competition name">
+    </div>
+    <div class="field">
+     <label>Home team / player *</label>
+     <input id="newHome" maxlength="100" required placeholder="Home team">
+    </div>
+    <div class="field">
+     <label>Away team / player *</label>
+     <input id="newAway" maxlength="100" required placeholder="Away team">
+    </div>
+    <div class="field">
+     <label>Home team logo URL</label>
+     <input id="newHomeLogo" type="url" placeholder="https://...">
+    </div>
+    <div class="field">
+     <label>Away team logo URL</label>
+     <input id="newAwayLogo" type="url" placeholder="https://...">
+    </div>
+    <div class="field">
+     <label>Match date *</label>
+     <input id="newDate" type="date" required>
+    </div>
+    <div class="field">
+     <label>Kickoff / start time</label>
+     <input id="newTime" type="time">
+    </div>
+    <div class="field">
+     <label>Venue / Stadium</label>
+     <input id="newVenue" maxlength="150" placeholder="Stadium or location">
+    </div>
+    <div class="field">
+     <label>Match status</label>
+     <select id="newStatus">
+      <option value="upcoming">Upcoming</option>
+      <option value="live">Live</option>
+      <option value="finished">Finished</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Home score (if finished)</label>
+     <input id="newHomeScore" type="number" min="0" max="999" placeholder="0">
+    </div>
+    <div class="field">
+     <label>Away score (if finished)</label>
+     <input id="newAwayScore" type="number" min="0" max="999" placeholder="0">
+    </div>
+    <div class="field full">
+     <label>Match video URL *</label>
+     <input id="newVideoUrl" type="url" required placeholder="YouTube public video or livestream URL">
+    </div>
+    <div class="field full">
+     <label>Match description</label>
+     <textarea id="newDescription" rows="3" maxlength="1000" placeholder="Tell viewers about this match"></textarea>
+    </div>
+    <div class="field full">
+     <button class="primary" id="matchSubmit" type="submit">Submit Match for Approval →</button>
+    </div>
+    <div class="notice full" id="matchFormStatus">Sign in to submit a match.</div>
+   </form>
+  </section>
+
+  <div class="stack">
+   <section class="panel">
+    <div class="panelhead"><div><h2>Submission Guidelines</h2><p>Before submitting</p></div></div>
+    <div class="body stack">
+     <div class="notice">1. Enter accurate team and competition information.</div>
+     <div class="notice">2. Use a public video URL that you own or have permission to share.</div>
+     <div class="notice">3. Make sure the video is relevant to the match.</div>
+     <div class="notice">4. Submit for review. The match will not appear publicly until approved.</div>
+    </div>
+   </section>
+   <section class="panel">
+    <div class="panelhead"><h2>What happens next?</h2></div>
+    <div class="body">
+     <div class="match-card">
+      <div class="match-top"><span>YOUR SUBMISSION</span><span class="status-pending">● PENDING</span></div>
+      <div class="match-teams">
+       <div class="team-name">Home team</div><div>VS</div><div class="team-name">Away team</div>
+      </div>
+      <div class="match-bottom"><span>Awaiting review</span><span>Not public yet</span></div>
+     </div>
+    </div>
+   </section>
+  </div>
+ </div>
+</section>
+
+<!-- MATCH DETAIL -->
+<section class="view" id="view-matchdetail">
+ <div class="head">
+  <div><div class="eyebrow">Match information</div><h1>Match Details</h1>
+  <p>Match centre and available video coverage.</p></div>
+  <button class="secondary" data-view="matches">← Back to matches</button>
+ </div>
+ <div id="matchDetailContent"></div>
+</section>
+
+<!-- MY SUBMISSIONS -->
+<section class="view" id="view-mysubmissions">
+ <div class="head"><div><div class="eyebrow">Your activity</div><h1>My Match Submissions</h1>
+ <p>Check the review status of matches you submitted.</p></div></div>
+ <section class="panel">
+  <div class="panelhead"><h2>Submission History</h2><span class="pill">YOUR ACCOUNT</span></div>
+  <div id="myMatchSubmissions" class="body"><div class="empty">Sign in to view your submissions.</div></div>
+ </section>
+</section>
+
+<!-- SPORTS PAGES -->
+<section class="view" id="view-football">
+ <div class="head"><div><div class="eyebrow">Sport 01</div><h1>Football</h1><p>Football fixtures, results and match coverage.</p></div><button class="primary" data-view="addmatch">＋ Add Match</button></div>
+ <div id="sportFootball" class="match-list panel"><div class="empty">No approved football matches yet.</div></div>
+</section>
+<section class="view" id="view-basketball">
+ <div class="head"><div><div class="eyebrow">Sport 02</div><h1>Basketball</h1><p>Basketball games and match coverage.</p></div><button class="primary" data-view="addmatch">＋ Add Match</button></div>
+ <div id="sportBasketball" class="match-list panel"><div class="empty">No approved basketball matches yet.</div></div>
+</section>
+<section class="view" id="view-tennis">
+ <div class="head"><div><div class="eyebrow">Sport 03</div><h1>Tennis</h1><p>Tournaments and player matchups.</p></div><button class="primary" data-view="addmatch">＋ Add Match</button></div>
+ <div id="sportTennis" class="match-list panel"><div class="empty">No approved tennis matches yet.</div></div>
+</section>
+<section class="view" id="view-cricket">
+ <div class="head"><div><div class="eyebrow">Sport 04</div><h1>Cricket</h1><p>Cricket matches and results.</p></div><button class="primary" data-view="addmatch">＋ Add Match</button></div>
+ <div id="sportCricket" class="match-list panel"><div class="empty">No approved cricket matches yet.</div></div>
+</section>
+<section class="view" id="view-rugby">
+ <div class="head"><div><div class="eyebrow">Sport 05</div><h1>Rugby</h1><p>Rugby fixtures and coverage.</p></div><button class="primary" data-view="addmatch">＋ Add Match</button></div>
+ <div id="sportRugby" class="match-list panel"><div class="empty">No approved rugby matches yet.</div></div>
+</section>
+<section class="view" id="view-volleyball">
+ <div class="head"><div><div class="eyebrow">Sport 06</div><h1>Volleyball</h1><p>Volleyball matches and competitions.</p></div><button class="primary" data-view="addmatch">＋ Add Match</button></div>
+ <div id="sportVolleyball" class="match-list panel"><div class="empty">No approved volleyball matches yet.</div></div>
+</section>
+
+<!-- WATCH LIVE -->
+<section class="view" id="view-live">
+ <div class="head"><div><div class="eyebrow">Sports broadcasting</div><h1>Watch Live</h1><p>Approved public sports livestreams.</p></div></div>
+ <div class="notice">Only submit public streams that you own or have permission to share.</div>
+ <section class="panel" style="margin-top:13px">
+  <div class="panelhead"><h2>Live Sports Streams</h2><button class="secondary" id="refreshLive">↻ Refresh</button></div>
+  <div class="toolbar"><select id="liveSportFilter"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Tennis</option><option>Cricket</option><option>Rugby</option><option>Volleyball</option></select></div>
+  <div id="liveVideos" class="video-grid"><div class="empty">Loading approved streams…</div></div>
+ </section>
+ <section class="panel" style="margin-top:13px">
+  <div class="panelhead"><div><h2>Submit a Live Stream</h2><p>Administrator approval required</p></div></div>
+  <form id="liveForm" class="formgrid">
+   <div class="field full"><label>Stream title</label><input id="liveTitle" required maxlength="120"></div>
+   <div class="field full"><label>YouTube livestream URL</label><input id="liveUrl" type="url" required></div>
+   <div class="field"><label>Sport</label><select id="liveSport"><option>Football</option><option>Basketball</option><option>Tennis</option><option>Cricket</option><option>Rugby</option><option>Volleyball</option></select></div>
+   <div class="field"><label>Competition</label><input id="liveCompetition" maxlength="100"></div>
+   <div class="field full"><label>Description</label><textarea id="liveDescription" rows="3"></textarea></div>
+   <div class="field full"><button class="primary" id="liveSubmit">Submit for approval</button></div>
+   <div class="notice full" id="liveStatus">Sign in to submit a live stream.</div>
+  </form>
+ </section>
+ <section class="panel" style="margin-top:13px">
+  <div class="panelhead"><h2>My Live Submissions</h2><button class="secondary" id="refreshMyLive">↻ Refresh</button></div>
+  <div id="myLiveSubmissions" class="body"><div class="empty">Sign in to view submissions.</div></div>
+ </section>
+</section>
+
+<!-- PAST GAMES -->
+<section class="view" id="view-pastgames">
+ <div class="head"><div><div class="eyebrow">Completed matches</div><h1>Past Games</h1><p>Community-submitted completed games.</p></div></div>
+ <div class="notice">Submit only public videos that you own or have permission to share.</div>
+ <section class="panel" style="margin-top:13px">
+  <div class="panelhead"><h2>Past Games Library</h2><button class="secondary" id="refreshPast">↻ Refresh</button></div>
+  <div class="toolbar">
+   <input id="pastSearch" placeholder="Search games">
+   <select id="pastSportFilter"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Tennis</option><option>Cricket</option><option>Rugby</option><option>Volleyball</option></select>
+  </div>
+  <div id="pastGamesList" class="video-grid"><div class="empty">Loading Past Games…</div></div>
+ </section>
+ <section class="panel" style="margin-top:13px">
+  <div class="panelhead"><h2>Add a Past Game</h2></div>
+  <form id="pastForm" class="formgrid">
+   <div class="field full"><label>Game title</label><input id="pastTitle" required maxlength="120"></div>
+   <div class="field full"><label>YouTube video URL</label><input id="pastUrl" type="url" required></div>
+   <div class="field"><label>Sport</label><select id="pastSport"><option>Football</option><option>Basketball</option><option>Tennis</option><option>Cricket</option><option>Rugby</option><option>Volleyball</option></select></div>
+   <div class="field"><label>Competition</label><input id="pastCompetition" maxlength="100"></div>
+   <div class="field"><label>Teams or players</label><input id="pastTeams" maxlength="160"></div>
+   <div class="field"><label>Year</label><input id="pastYear" type="number" min="1900" max="2100"></div>
+   <div class="field full"><label>Description</label><textarea id="pastDescription" rows="3"></textarea></div>
+   <div class="field full"><button class="primary" id="pastSubmit">Publish Past Game</button></div>
+   <div class="notice full" id="pastStatus">Sign in to publish a Past Game.</div>
+  </form>
+ </section>
+</section>
+
+<!-- NEWS -->
+<section class="view" id="view-news">
+ <div class="head"><div><div class="eyebrow">Editorial centre</div><h1>Sports News</h1><p>News and match reports across the sports world.</p></div></div>
+ <div class="notice">A verified news feed has not been connected yet. News stories will appear here when the source is configured.</div>
+</section>
+
+<!-- TEAMS -->
+<section class="view" id="view-teams">
+ <div class="head"><div><div class="eyebrow">Directory</div><h1>Teams</h1><p>Discover teams from across the sports network.</p></div></div>
+ <div class="toolbar"><input id="teamSearch" placeholder="Search teams"></div>
+ <div class="profilegrid" id="teamGrid">
+  <div class="empty">Team profiles will appear when connected.</div>
+ </div>
+</section>
+
+<!-- PLAYERS -->
+<section class="view" id="view-players">
+ <div class="head"><div><div class="eyebrow">Directory</div><h1>Players</h1><p>Discover athletes and player profiles.</p></div></div>
+ <div class="toolbar"><input id="playerSearch" placeholder="Search players"></div>
+ <div class="profilegrid" id="playerGrid"><div class="empty">Player profiles will appear when connected.</div></div>
+</section>
+
+<!-- MY SPORTS -->
+<section class="view" id="view-mysports">
+ <div class="head"><div><div class="eyebrow">Personal dashboard</div><h1>My Sports</h1><p>Save your favourite teams and competitions.</p></div></div>
+ <div class="twocol">
+  <section class="panel"><div class="panelhead"><h2>Favourite Teams</h2></div><div class="body">
+   <form id="favTeamForm" class="toolbar"><input id="favTeamInput" placeholder="Team name" required><button class="primary">Add</button></form><div id="favTeams"></div>
+  </div></section>
+  <section class="panel"><div class="panelhead"><h2>Favourite Competitions</h2></div><div class="body">
+   <form id="favLeagueForm" class="toolbar"><input id="favLeagueInput" placeholder="Competition" required><button class="primary">Add</button></form><div id="favLeagues"></div>
+  </div></section>
+ </div>
+</section>
+
+<!-- FAN ZONE -->
+<section class="view" id="view-fanzone">
+ <div class="head"><div><div class="eyebrow">Community</div><h1>Fan Zone</h1><p>Share your sports opinions and discussions.</p></div></div>
+ <section class="panel">
+  <div class="panelhead"><h2>Start a Discussion</h2></div>
+  <form id="discussionForm" class="formgrid">
+   <div class="field full"><label>Discussion title</label><input id="discussionTitle" required maxlength="100"></div>
+   <div class="field full"><label>Message</label><textarea id="discussionMessage" rows="3" required maxlength="1000"></textarea></div>
+   <div class="field full"><button class="primary">Preview discussion</button></div>
+  </form>
+  <div id="discussionPreview" class="body"></div>
+ </section>
+</section>
+
+<!-- ACCOUNT -->
+<section class="view" id="view-account">
+ <div class="head"><div><div class="eyebrow">Your profile</div><h1>Account</h1><p>Sign in or create your SG KICK-UP account.</p></div></div>
+ <div class="twocol">
+  <section class="panel">
+   <div class="panelhead"><div><h2>Account Access</h2><p>Existing Supabase project</p></div></div>
+   <div class="body">
+    <div class="toolbar">
+     <button class="tab active" id="loginTab" type="button">Sign in</button>
+     <button class="tab" id="registerTab" type="button">Create account</button>
+    </div>
+    <form id="authForm" class="stack">
+     <div class="field"><label>Email address</label><input id="authEmail" type="email" autocomplete="email" required></div>
+     <div class="field"><label>Password</label><input id="authPassword" type="password" minlength="8" required></div>
+     <button class="primary" id="authSubmit">Sign in</button>
+    </form>
+    <div class="notice" id="authStatus" style="margin-top:10px">Connect using your existing account.</div>
+    <button class="secondary hidden" id="signOutBtn" style="margin-top:10px">Sign out</button>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><h2>Account Information</h2></div>
+   <div class="body"><div class="notice" id="accountDetails">You are not signed in.</div></div>
+  </section>
+ </div>
+</section>
+
+</main>
+
+<footer class="footer">© <span id="year"></span> SG KICK-UP Sports Network · Match submissions require review before public publication.</footer>
+
+<nav class="mobile-nav">
+ <button class="active" data-view="home"><span>⌂</span>Home</button>
+ <button data-view="matches"><span>▣</span>Matches</button>
+ <button data-view="addmatch"><span>＋</span>Add</button>
+ <button data-view="live"><span>🔴</span>Live</button>
+ <button data-view="account"><span>◎</span>Account</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SPORTS=['Football','Basketball','Tennis','Cricket','Rugby','Volleyball'];
+const icons={Football:'⚽',Basketball:'🏀',Tennis:'🎾',Cricket:'🏏',Rugby:'🏉',Volleyball:'🏐'};
+const titles={
+ home:'Overview',matches:'Match Centre',addmatch:'Add Match',
+ matchdetail:'Match Details',mysubmissions:'My Submissions',
+ football:'Football',basketball:'Basketball',tennis:'Tennis',
+ cricket:'Cricket',rugby:'Rugby',volleyball:'Volleyball',
+ live:'Watch Live',pastgames:'Past Games',news:'Sports News',
+ teams:'Teams',players:'Players',mysports:'My Sports',
+ fanzone:'Fan Zone',account:'Account'
+};
+let currentUser=null,mode='login',selectedMatch=null;
+let approvedMatches=[];
+let pastGamesCache=[];
+let favT=JSON.parse(localStorage.getItem('sgFavTeams')||'[]');
+let favL=JSON.parse(localStorage.getItem('sgFavLeagues')||'[]');
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function toast(message){
+ const t=$('toast');t.textContent=message;t.classList.add('show');
+ setTimeout(()=>t.classList.remove('show'),3200);
+}
+$('year').textContent=new Date().getFullYear();
+
+const savedTheme=localStorage.getItem('sgKickTheme')||'dark';
+document.documentElement.dataset.theme=savedTheme;
+$('themeBtn').textContent=savedTheme==='light'?'☾ Theme':'☼ Theme';
+$('themeBtn').onclick=()=>{
+ const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+ document.documentElement.dataset.theme=next;
+ localStorage.setItem('sgKickTheme',next);
+ $('themeBtn').textContent=next==='light'?'☾ Theme':'☼ Theme';
+};
+
+function showView(view){
+ if(!titles[view])return;
+ document.querySelectorAll('.view').forEach(el=>
+  el.classList.toggle('active',el.id==='view-'+view));
+ document.querySelectorAll('[data-view]').forEach(el=>
+  el.classList.toggle('active',el.dataset.view===view));
+ $('pageTitle').textContent=titles[view];
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(view==='live'){loadLiveVideos();loadMyLiveSubmissions()}
+ if(view==='pastgames')loadPastGames();
+ if(view==='mysubmissions')renderMyMatchSubmissions();
+ if(view==='matches')renderMatches();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-view]');
+ if(b)showView(b.dataset.view);
+});
+
+/* SUPABASE CONNECTION — EXISTING PROJECT */
+const SUPABASE_URL='https://qppzalgmxewuddxblmlz.supabase.co';
+const SUPABASE_KEY='sb_publishable_BKsfvK3UfjqtvRptaghGGA_sdELamOp';
+let sb=null;
+if(window.supabase&&SUPABASE_KEY.startsWith('sb_publishable_')){
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
+
+/* YOUTUBE URL VALIDATION */
+function getYouTubeId(input){
+ try{
+  const u=new URL(input);
+  const host=u.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'');
+  let id='';
+  if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
+  else if(['youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host)){
+   if(u.pathname==='/watch')id=u.searchParams.get('v')||'';
+   else if(/^\/(embed|live|shorts)\//.test(u.pathname))id=u.pathname.split('/')[2]||'';
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+ }catch(e){return null}
+}
+function youtubeEmbed(id){
+ return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);
+}
+
+/* MATCH SUBMISSIONS — TEMPORARY LOCAL QUEUE
+   Permanent public submissions and approval will be connected to Supabase later. */
+function getLocalSubmissions(){
+ try{return JSON.parse(localStorage.getItem('sgkMatchSubmissions')||'[]')}
+ catch(e){return []}
+}
+function saveLocalSubmissions(rows){
+ localStorage.setItem('sgkMatchSubmissions',JSON.stringify(rows));
+}
+function mySubmissions(){
+ return currentUser?getLocalSubmissions().filter(m=>m.submittedBy===currentUser.id):[];
+}
+function renderMyMatchSubmissions(){
+ const box=$('myMatchSubmissions');
+ if(!currentUser){
+  box.innerHTML='<div class="empty">Sign in to view your match submissions.</div>';
+  return;
+ }
+ const rows=mySubmissions();
+ if(!rows.length){
+  box.innerHTML='<div class="empty">You have not submitted any matches yet.</div>';
+  return;
+ }
+ box.innerHTML=rows.map(m=>`
+  <div class="match-card" style="margin-bottom:9px">
+   <div class="match-top"><span>${esc(m.sport)} · ${esc(m.competition)}</span>
+    <span class="status-pending">● PENDING APPROVAL</span></div>
+   <div class="match-teams">
+    <div class="team-name">${esc(m.home)}</div><div>VS</div>
+    <div class="team-name">${esc(m.away)}</div>
+   </div>
+   <div class="match-bottom"><span>${esc(m.date)} ${esc(m.time||'')}</span><span>Not public</span></div>
+  </div>`).join('');
+}
+function updateMatchCounters(){
+ $('myMatchCount').textContent=String(mySubmissions().length).padStart(2,'0');
+ $('publicMatchCount').textContent=String(approvedMatches.length).padStart(2,'0');
+}
+$('matchForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!currentUser){
+  $('matchFormStatus').textContent='Please sign in before submitting a match.';
+  showView('account');return;
+ }
+ const url=$('newVideoUrl').value.trim();
+ const youtubeId=getYouTubeId(url);
+ if(!youtubeId){
+  $('matchFormStatus').textContent='Please enter a valid YouTube video URL.';
+  return;
+ }
+ const home=$('newHome').value.trim();
+ const away=$('newAway').value.trim();
+ if(home.toLowerCase()===away.toLowerCase()){
+  $('matchFormStatus').textContent='Home and away teams must be different.';
+  return;
+ }
+ const status=$('newStatus').value;
+ const homeScore=$('newHomeScore').value;
+ const awayScore=$('newAwayScore').value;
+ if(status==='finished'&&(homeScore===''||awayScore==='')){
+  $('matchFormStatus').textContent='Enter both scores for a finished match.';
+  return;
+ }
+ const row={
+  id:'local-'+Date.now(),
+  sport:$('newSport').value,
+  competition:$('newCompetition').value.trim(),
+  home,away,
+  homeLogo:$('newHomeLogo').value.trim(),
+  awayLogo:$('newAwayLogo').value.trim(),
+  date:$('newDate').value,
+  time:$('newTime').value,
+  venue:$('newVenue').value.trim(),
+  status,
+  homeScore:homeScore===''?null:Number(homeScore),
+  awayScore:awayScore===''?null:Number(awayScore),
+  videoUrl:url,
+  videoId:youtubeId,
+  description:$('newDescription').value.trim(),
+  submittedBy:currentUser.id,
+  submittedEmail:currentUser.email,
+  submittedAt:new Date().toISOString(),
+  reviewStatus:'pending'
+ };
+ const rows=getLocalSubmissions();
+ rows.unshift(row);
+ saveLocalSubmissions(rows);
+ $('matchForm').reset();
+ $('matchFormStatus').textContent='Your match has been saved as a local pending submission. It is not public yet.';
+ toast('Match submission saved.');
+ updateMatchCounters();
+ renderMyMatchSubmissions();
+};
+function renderMatches(){
+ const q=($('matchSearch')?.value||'').toLowerCase();
+ const sport=$('matchSport')?.value||'all';
+ const status=$('matchStatus')?.value||'all';
+ const rows=approvedMatches.filter(m=>{
+  const text=[m.home,m.away,m.competition,m.sport].join(' ').toLowerCase();
+  return (sport==='all'||m.sport===sport)&&
+   (status==='all'||m.status===status)&&text.includes(q);
+ });
+ const html=rows.length?rows.map(matchCard).join(''):
+ '<div class="empty">No approved matches are available yet. Community submissions will appear here after the approval system is connected.</div>';
+ $('allMatches').innerHTML=html;
+ $('homeMatches').innerHTML=rows.slice(0,5).map(matchCard).join('')||
+ '<div class="empty">No approved matches yet. Submit a match to get started.</div>';
+ renderSportPages();
+ updateMatchCounters();
+}
+function matchCard(m){
+ const live=m.status==='live';
+ const finished=m.status==='finished';
+ const state=live?'LIVE':finished?'FINISHED':'UPCOMING';
+ const score=finished||live?
+  `${m.homeScore??'—'} : ${m.awayScore??'—'}`:
+  (m.time||'Upcoming');
+ return `<article class="match-card" data-open-match="${esc(m.id)}">
+  <div class="match-top">
+   <span>${esc(m.sport)} · ${esc(m.competition)}</span>
+   <span class="${live?'live-pill':'pill'}">${live?'● ':''}${state}</span>
+  </div>
+  <div class="match-teams">
+   <div class="team-name">${esc(m.home)}</div>
+   <div class="match-score">${esc(score)}</div>
+   <div class="team-name">${esc(m.away)}</div>
+  </div>
+  <div class="match-bottom">
+   <span>${esc(m.date||'Date TBA')} ${esc(m.time||'')}</span>
+   <span class="watch-label">VIEW MATCH →</span>
+  </div>
+ </article>`;
+}
+function renderSportPages(){
+ SPORTS.forEach(s=>{
+  const id='sport'+s;
+  const box=$(id);
+  if(!box)return;
+  const rows=approvedMatches.filter(m=>m.sport===s);
+  box.innerHTML=rows.length?rows.map(matchCard).join():
+   `<div class="empty">No approved ${s.toLowerCase()} matches yet.</div>`;
+ });
+}
+function openMatch(id){
+ const m=approvedMatches.find(x=>String(x.id)===String(id));
+ if(!m)return;
+ selectedMatch=m;
+ const live=m.status==='live';
+ const finished=m.status==='finished';
+ const state=live?'LIVE':finished?'FINISHED':'UPCOMING';
+ const score=finished||live?`${m.homeScore??'—'} : ${m.awayScore??'—'}`:'VS';
+ const content=$('matchDetailContent');
+ content.innerHTML=`
+  <section class="detail-hero">
+   <div class="detail-meta">
+    <span class="pill">${esc(m.sport)}</span>
+    <span class="pill">${esc(m.competition)}</span>
+    <span class="${live?'pill live-pill':'pill'}">${state}</span>
+   </div>
+   <div class="detail-teams">
+    <div class="detail-team">
+     <div class="crest">${m.homeLogo?`<img src="${esc(m.homeLogo)}" alt="" style="width:54px;height:54px;object-fit:contain">`:icons[m.sport]||'🏅'}</div>
+     <strong>${esc(m.home)}</strong>
+    </div>
+    <div class="detail-score">${esc(score)}</div>
+    <div class="detail-team">
+     <div class="crest">${m.awayLogo?`<img src="${esc(m.awayLogo)}" alt="" style="width:54px;height:54px;object-fit:contain">`:icons[m.sport]||'🏅'}</div>
+     <strong>${esc(m.away)}</strong>
+    </div>
+   </div>
+   <div class="detail-meta">
+    <span class="pill">📅 ${esc(m.date||'Date TBA')}</span>
+    <span class="pill">◷ ${esc(m.time||'Time TBA')}</span>
+    ${m.venue?`<span class="pill">⌖ ${esc(m.venue)}</span>`:''}
+   </div>
+   ${m.description?`<p style="text-align:center;color:var(--muted);margin:16px 0 0">${esc(m.description)}</p>`:''}
+   <button class="primary watch-button" id="watchGameBtn">▶ WATCH GAME</button>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Match Coverage</h2><p>Video supplied with this match</p></div><span class="pill">VIDEO</span></div>
+   <div class="body">
+    <div id="matchPlayer" class="player-wrap">
+     <div class="empty">Select WATCH GAME to open the video player.</div>
+    </div>
+   </div>
+  </section>`;
+ $('watchGameBtn').onclick=()=>{
+  const id=getYouTubeId(m.videoUrl||'');
+  if(!id){
+   $('matchPlayer').innerHTML='<div class="empty">This match does not have a valid supported video URL.</div>';
+   return;
+  }
+  $('matchPlayer').innerHTML=`<iframe src="${youtubeEmbed(id)}?autoplay=1"
+   title="${esc(m.home)} vs ${esc(m.away)}"
+   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+ };
+ showView('matchdetail');
+}
+document.addEventListener('click',e=>{
+ const card=e.target.closest('[data-open-match]');
+ if(card)openMatch(card.dataset.openMatch);
+});
+['matchSearch','matchSport','matchStatus'].forEach(id=>{
+ $(id).addEventListener('input',renderMatches);
+ $(id).addEventListener('change',renderMatches);
+});
+document.querySelectorAll('[data-match-filter]').forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll('[data-match-filter]').forEach(x=>x.classList.toggle('active',x===btn));
+  const f=btn.dataset.matchFilter;
+  $('matchStatus').value=f==='all'?'all':f==='finished'?'finished':f;
+  renderMatches();
+ };
+});
+
+/* AUTH */
+function authUI(user){
+ currentUser=user||null;
+ $('accountBtn').textContent=user?'Account':'Sign in';
+ $('avatar').textContent=user?(user.email||'U').charAt(0).toUpperCase():'K';
+ $('accountDetails').textContent=user?'Signed in as '+user.email:'You are not signed in.';
+ $('signOutBtn').classList.toggle('hidden',!user);
+ $('authForm').classList.toggle('hidden',!!user);
+ $('matchFormStatus').textContent=user?
+  'You are signed in. Complete the form to submit a match for review.':
+  'Sign in to submit a match.';
+ $('liveStatus').textContent=user?'You are signed in and can submit a live stream.':'Sign in to submit a live stream.';
+ $('pastStatus').textContent=user?'You are signed in and can publish a Past Game.':'Sign in to publish a Past Game.';
+ if(!user)$('myLiveSubmissions').innerHTML='<div class="empty">Sign in to view submissions.</div>';
+ updateMatchCounters();
+ renderMyMatchSubmissions();
+}
+$('loginTab').onclick=()=>{
+ mode='login';$('loginTab').classList.add('active');
+ $('registerTab').classList.remove('active');$('authSubmit').textContent='Sign in';
+};
+$('registerTab').onclick=()=>{
+ mode='register';$('registerTab').classList.add('active');
+ $('loginTab').classList.remove('active');$('authSubmit').textContent='Create account';
+};
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!sb){$('authStatus').textContent='Supabase could not be loaded. Check your internet connection.';return}
+ const email=$('authEmail').value.trim();
+ const password=$('authPassword').value;
+ $('authSubmit').disabled=true;$('authStatus').textContent='Please wait…';
+ try{
+  const r=mode==='register'?
+   await sb.auth.signUp({email,password}):
+   await sb.auth.signInWithPassword({email,password});
+  if(r.error)throw r.error;
+  if(mode==='register'&&!r.data.session){
+   $('authStatus').textContent='Account created. Check your email for a confirmation link.';
+  }else{
+   $('authStatus').textContent='Authentication successful.';
+   authUI(r.data.user);toast('Signed in successfully.');
+  }
+ }catch(err){$('authStatus').textContent=err.message||'Authentication failed.'}
+ finally{$('authSubmit').disabled=false}
+};
+$('signOutBtn').onclick=async()=>{
+ if(!sb)return;
+ const r=await sb.auth.signOut();
+ if(r.error){$('authStatus').textContent=r.error.message;return}
+ authUI(null);$('authStatus').textContent='You have signed out.';
+};
+if(sb){
+ sb.auth.getSession().then(({data})=>{
+  authUI(data.session?.user||null);
+  loadLiveVideos();loadPastGames();
+ });
+ sb.auth.onAuthStateChange((_event,session)=>{
+  authUI(session?.user||null);
+  loadLiveVideos();loadPastGames();
+ });
+}else{
+ authUI(null);
+ $('liveVideos').innerHTML='<div class="empty">Supabase is unavailable.</div>';
+ $('pastGamesList').innerHTML='<div class="empty">Supabase is unavailable.</div>';
+}
+
+/* LIVE VIDEO SUBMISSIONS — EXISTING TABLE */
+async function loadLiveVideos(){
+ if(!sb)return;
+ const box=$('liveVideos');
+ box.innerHTML='<div class="empty">Loading approved streams…</div>';
+ const {data,error}=await sb.from('sgk_video_submissions')
+  .select('id,title,description,video_url,category,created_at')
+  .eq('world','sports').eq('status','approved')
+  .order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">Could not load streams: '+esc(error.message)+'</div>';return}
+ const filter=$('liveSportFilter').value;
+ const rows=(data||[]).filter(v=>filter==='all'||
+  String(v.category||'').toLowerCase().includes(filter.toLowerCase()));
+ if(!rows.length){box.innerHTML='<div class="empty">No approved live streams available yet.</div>';return}
+ box.innerHTML=rows.map(v=>{
+  const id=getYouTubeId(v.video_url||'');
+  if(!id)return '';
+  return `<article class="video">
+   <iframe src="${youtubeEmbed(id)}" title="${esc(v.title)}" loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen></iframe>
+   <div class="video-text"><b>${esc(v.title)}</b>
+    <small>${esc(v.category||'Sports')} · ${esc(v.description||'')}</small></div>
+  </article>`;
+ }).join('')||'<div class="empty">No supported YouTube videos found.</div>';
+ $('overviewVideoCount').textContent=String(data?.length||0).padStart(2,'0');
+}
+$('liveSportFilter').onchange=loadLiveVideos;
+$('refreshLive').onclick=loadLiveVideos;
+$('liveForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!sb){$('liveStatus').textContent='Database connection unavailable.';return}
+ if(!currentUser){showView('account');$('liveStatus').textContent='Please sign in first.';return}
+ const url=$('liveUrl').value.trim();
+ if(!getYouTubeId(url)){$('liveStatus').textContent='Enter a valid YouTube URL.';return}
+ const payload={
+  world:'sports',title:$('liveTitle').value.trim(),
+  description:['Sport: '+$('liveSport').value,
+   'Competition: '+$('liveCompetition').value.trim(),
+   $('liveDescription').value.trim()].filter(Boolean).join('\n'),
+  video_url:url,category:$('liveSport').value,
+  submitted_by:currentUser.id,status:'pending'
+ };
+ const btn=$('liveSubmit');btn.disabled=true;btn.textContent='Submitting…';
+ try{
+  const {error}=await sb.from('sgk_video_submissions').insert(payload);
+  if(error)throw error;
+  $('liveForm').reset();$('liveStatus').textContent='Submitted for administrator review.';
+  toast('Live stream submitted.');loadMyLiveSubmissions();
+ }catch(err){$('liveStatus').textContent='Submission failed: '+err.message}
+ finally{btn.disabled=false;btn.textContent='Submit for approval'}
+};
+async function loadMyLiveSubmissions(){
+ if(!sb||!currentUser)return;
+ const box=$('myLiveSubmissions');
+ const {data,error}=await sb.from('sgk_video_submissions')
+  .select('id,title,category,status,created_at,moderator_note')
+  .eq('world','sports').eq('submitted_by',currentUser.id)
+  .order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">Could not load submissions: '+esc(error.message)+'</div>';return}
+ if(!data?.length){box.innerHTML='<div class="empty">No live submissions yet.</div>';return}
+ box.innerHTML='<div class="tablewrap"><table class="data"><thead><tr><th>TITLE</th><th>SPORT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>'+
+ data.map(v=>`<tr><td>${esc(v.title)}</td><td>${esc(v.category||'—')}</td>
+ <td class="${v.status==='approved'?'status-approved':'status-pending'}">${esc(v.status||'pending')}</td>
+ <td>${new Date(v.created_at).toLocaleDateString()}</td></tr>`).join('')+
+ '</tbody></table></div>';
+}
+$('refreshMyLive').onclick=loadMyLiveSubmissions;
+
+/* PAST GAMES — EXISTING TABLE */
+async function loadPastGames(){
+ if(!sb)return;
+ const box=$('pastGamesList');box.innerHTML='<div class="empty">Loading Past Games…</div>';
+ const {data,error}=await sb.from('sgk_sports_past_games')
+  .select('id,title,sport,competition,teams,match_year,youtube_url,youtube_video_id,description,created_by,created_at')
+  .order('created_at',{ascending:false});
+ if(error){box.innerHTML='<div class="empty">Could not load Past Games: '+esc(error.message)+'</div>';return}
+ pastGamesCache=data||[];renderPastGames();
+}
+function renderPastGames(){
+ const box=$('pastGamesList');
+ const q=$('pastSearch').value.trim().toLowerCase();
+ const sport=$('pastSportFilter').value;
+ const rows=pastGamesCache.filter(v=>{
+  const text=[v.title,v.teams,v.competition,v.description,v.sport,v.match_year].join(' ').toLowerCase();
+  return (sport==='all'||v.sport===sport)&&text.includes(q);
+ });
+ if(!rows.length){box.innerHTML='<div class="empty">No past games match your search.</div>';return}
+ box.innerHTML=rows.map(v=>{
+  const id=/^[A-Za-z0-9_-]{11}$/.test(v.youtube_video_id||'')?
+   v.youtube_video_id:getYouTubeId(v.youtube_url||'');
+  if(!id)return '';
+  return `<article class="video">
+   <iframe src="${youtubeEmbed(id)}" title="${esc(v.title)}" loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen></iframe>
+   <div class="video-text"><b>${esc(v.title)}</b>
+    <small>${esc(v.sport)}${v.competition?' · '+esc(v.competition):''}</small>
+    <small>${esc(v.teams||'Teams not specified')}${v.match_year?' · '+esc(v.match_year):''}</small>
+    ${v.description?`<small>${esc(v.description)}</small>`:''}
+   </div>
+  </article>`;
+ }).join('')||'<div class="empty">No valid YouTube videos found.</div>';
+}
+$('pastSearch').oninput=renderPastGames;
+$('pastSportFilter').onchange=renderPastGames;
+$('refreshPast').onclick=loadPastGames;
+$('pastForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!sb){$('pastStatus').textContent='Database connection unavailable.';return}
+ if(!currentUser){showView('account');$('pastStatus').textContent='Please sign in first.';return}
+ const url=$('pastUrl').value.trim(),id=getYouTubeId(url);
+ if(!id){$('pastStatus').textContent='Enter a valid YouTube video URL.';return}
+ const yearValue=$('pastYear').value;
+ const year=yearValue?Number(yearValue):null;
+ if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100)){
+  $('pastStatus').textContent='Enter a valid year.';return;
+ }
+ const payload={
+  title:$('pastTitle').value.trim(),sport:$('pastSport').value,
+  competition:$('pastCompetition').value.trim()||null,
+  teams:$('pastTeams').value.trim()||null,match_year:year,
+  youtube_url:url,youtube_video_id:id,
+  description:$('pastDescription').value.trim()||null,
+  created_by:currentUser.id
+ };
+ const btn=$('pastSubmit');btn.disabled=true;btn.textContent='Publishing…';
+ try{
+  const {error}=await sb.from('sgk_sports_past_games').insert(payload);
+  if(error)throw error;
+  $('pastForm').reset();$('pastStatus').textContent='Past Game published.';
+  toast('Past Game published.');await loadPastGames();
+ }catch(err){$('pastStatus').textContent='Could not publish: '+err.message}
+ finally{btn.disabled=false;btn.textContent='Publish Past Game'}
+};
+
+/* FAVOURITES */
+function favRender(){
+ [['favTeams',favT,'team'],['favLeagues',favL,'league']].forEach(([id,a,k])=>{
+  $(id).innerHTML=a.length?a.map((v,i)=>`
+   <div class="notice" style="margin:6px 0;display:flex;justify-content:space-between;gap:8px">
+    ${esc(v)} <button class="tab" data-fav-delete="${k}" data-index="${i}">Remove</button>
+   </div>`).join(''):'<div class="empty">Nothing saved yet.</div>';
+ });
+}
+$('favTeamForm').onsubmit=e=>{
+ e.preventDefault();favT.push($('favTeamInput').value.trim());
+ localStorage.setItem('sgFavTeams',JSON.stringify(favT));
+ $('favTeamInput').value='';favRender();
+};
+$('favLeagueForm').onsubmit=e=>{
+ e.preventDefault();favL.push($('favLeagueInput').value.trim());
+ localStorage.setItem('sgFavLeagues',JSON.stringify(favL));
+ $('favLeagueInput').value='';favRender();
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fav-delete]');if(!b)return;
+ const arr=b.dataset.favDelete==='team'?favT:favL;
+ arr.splice(Number(b.dataset.index),1);
+ localStorage.setItem(b.dataset.favDelete==='team'?'sgFavTeams':'sgFavLeagues',JSON.stringify(arr));
+ favRender();
+});
+favRender();
+
+/* FAN ZONE PREVIEW */
+$('discussionForm').onsubmit=e=>{
+ e.preventDefault();
+ $('discussionPreview').innerHTML=`<div class="notice">
+ <b>${esc($('discussionTitle').value)}</b>
+ <p>${esc($('discussionMessage').value)}</p>
+ Preview only — not published.</div>`;
+};
+
+/* SEARCH */
+$('globalSearch').addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;
+ const q=e.target.value.trim().toLowerCase();
+ const sport=SPORTS.find(s=>s.toLowerCase()===q);
+ if(sport){showView(sport.toLowerCase());return}
+ const found=Object.entries(titles).find(([k,v])=>
+  k.includes(q)||v.toLowerCase().includes(q));
+ if(found){showView(found[0]);return}
+ $('matchSearch').value=e.target.value;
+ showView('matches');renderMatches();
+});
+
+/* INITIALISE */
+renderMatches();
+renderMyMatchSubmissions();
+</script>
+</body>
+</html>
