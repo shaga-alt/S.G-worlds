@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b20">
+<title>ƙîçķ-ŭp | Entertainment World</title>
+<style>
+:root{--bg:#090713;--panel:#171229;--panel2:#211839;--purple:#a978f5;--light:#decaff;--muted:#b9afca;--border:#382957}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#130e24;border-bottom:1px solid var(--border);padding:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;color:var(--light);letter-spacing:1px}
+.search{background:#090713;border:1px solid #57417d;color:white;border-radius:25px;padding:12px;width:min(100%,280px)}
+nav{display:flex;gap:8px;overflow-x:auto;margin-top:13px;padding-bottom:4px}
+nav button,.chip{background:#29203e;color:#eee;border:0;border-radius:22px;padding:11px 15px;white-space:nowrap;cursor:pointer}
+nav button.active,nav button:hover,.chip.active{background:var(--purple);color:#140d23}
+main{max-width:1500px;margin:auto}
+.page{display:none;padding:18px;min-height:75vh}
+.page.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.hero{padding:35px 22px;border-radius:20px;background:linear-gradient(120deg,#25123e,#17102e,#512b6c);margin-bottom:22px}
+.hero h1{font-size:clamp(27px,5vw,43px);margin:0 0 10px}
+.hero p{color:#ded4ed;line-height:1.7;max-width:750px}
+h2{color:var(--light);margin:28px 0 15px}
+h3{margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:15px}
+.rail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 15px;scroll-snap-type:x mandatory}
+.rail .card{flex:0 0 165px;scroll-snap-align:start}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;overflow:hidden;cursor:pointer;transition:.2s;min-width:0}
+.card:hover{transform:translateY(-3px);border-color:var(--purple)}
+.poster{height:220px;background:linear-gradient(135deg,#251b3d,#493064);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#d8c5f2;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover}
+.info{padding:12px}
+.info h3{font-size:15px}
+.info p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.tag{display:inline-block;background:#392657;color:#e0ccff;border-radius:20px;padding:5px 9px;font-size:10px;margin-top:9px}
+.card-actions{display:flex;justify-content:space-between;align-items:center;padding:0 12px 12px;gap:8px}
+.smallbtn{background:#35254e;color:white;border:1px solid #604582;border-radius:18px;padding:7px 10px;cursor:pointer}
+.smallbtn.saved{background:#67419a}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.empty{color:var(--muted);padding:20px;background:var(--panel);border-radius:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px}
+.panel p{color:var(--muted);line-height:1.6}
+.plan-grid,.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.news-link{display:block;background:var(--panel);border:1px solid var(--border);padding:17px;border-radius:13px;color:white;text-decoration:none;margin-bottom:12px}
+.news-link span{display:block;color:var(--muted);font-size:13px;margin-top:7px}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:30;overflow:auto;padding:20px 12px}
+.modalbox{max-width:760px;margin:20px auto;background:#171229;border:1px solid #7554a4;border-radius:18px;padding:20px;position:relative}
+.close{position:absolute;right:13px;top:12px;background:#493263;color:white;border:0;border-radius:50%;padding:10px 13px;cursor:pointer}
+.detail-image{width:100%;max-height:370px;object-fit:cover;border-radius:12px}
+.detail-meta{color:var(--light);font-size:13px;line-height:1.7}
+.detail-text{line-height:1.75;color:#ded6e9}
+.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.detail-actions button,.detail-actions a{background:#8055c5;color:white;border:0;border-radius:22px;padding:11px 15px;text-decoration:none;cursor:pointer}
+.detail-actions a{background:#35264c}
+input,textarea,select{font:inherit}
+.field{width:100%;background:#090713;border:1px solid #57417d;color:white;border-radius:10px;padding:12px;margin:7px 0 13px}
+.primary{background:var(--purple);color:#140d23;border:0;border-radius:22px;padding:12px 18px;font-weight:bold;cursor:pointer}
+.avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#35254e;border:3px solid var(--purple)}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.video-card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:12px}
+.video-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.notice{background:#211839;border-left:3px solid var(--purple);padding:13px;border-radius:8px;color:#ded4ed;line-height:1.6}
+footer{background:#120d20;text-align:center;padding:28px;color:#a99ebd;margin-top:30px;line-height:1.8}
+footer a{color:#d3b6ff}
+
+/* UPGRADED HOME PAGE */
+.cinema-heading{
+ padding:30px 25px;
+ margin-bottom:22px;
+ border-radius:17px;
+ background:linear-gradient(110deg,rgba(9,7,19,.98),rgba(34,18,58,.92));
+ border:1px solid #493365;
+}
+.cinema-label{
+ color:#c39aff;
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:3px;
+ margin-bottom:12px;
+}
+.cinema-heading h1{
+ font-size:clamp(29px,5vw,48px);
+ line-height:1.1;
+ margin:0 0 12px;
+}
+.cinema-heading p{
+ color:#c9bfd8;
+ line-height:1.7;
+ max-width:650px;
+}
+.section-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:30px;
+}
+.section-heading h2{margin:0 0 15px}
+.view-all{
+ background:transparent;
+ color:#d4b7ff;
+ border:0;
+ font-weight:bold;
+ cursor:pointer;
+ white-space:nowrap;
+}
+.movie-rail{
+ gap:17px;
+ padding:5px 3px 18px;
+ scroll-snap-type:x mandatory;
+}
+.movie-rail .card{
+ flex:0 0 230px;
+ scroll-snap-align:start;
+}
+.movie-rail .poster{
+ height:340px;
+ padding:0;
+ position:relative;
+}
+.movie-rail .poster img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+ transition:transform .35s;
+}
+.movie-rail .card:hover .poster img{transform:scale(1.045)}
+.movie-rail .info{padding:13px}
+.movie-rail .info h3{font-size:16px;line-height:1.35}
+.movie-rail .info p{font-size:12px}
+.movie-rail .tag{font-size:10px}
+.movie-rail .card-actions{padding:0 12px 13px}
+.movie-rail .smallbtn{font-size:11px}
+#homeStars .card,#homeMusic .card{flex:0 0 165px}
+#homeStars .poster,#homeMusic .poster{height:205px;border-radius:0}
+.image-fallback{
+ background:linear-gradient(135deg,#211532,#493064,#241537);
+ color:#decaff;
+ font-weight:bold;
+}
+@media(max-width:600px){
+ .cinema-heading{padding:25px 17px}
+ .movie-rail .card{flex-basis:185px}
+ .movie-rail .poster{height:275px}
+ #homeStars .card,#homeMusic .card{flex-basis:145px}
+ #homeStars .poster,#homeMusic .poster{height:175px}
+ .section-heading h2{font-size:19px}
+}
+@media(max-width:520px){
+ .page{padding:12px}
+ .poster{height:190px}
+ .logo{font-size:21px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:25px 17px}
+ .rail .card{flex-basis:145px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo">ƙîçķ-ŭp ✦</div>
+  <input id="search" class="search" placeholder="Search entertainment..." oninput="searchAll()" aria-label="Search entertainment">
+ </div>
+ <nav>
+  <button class="active" data-page="home" onclick="showPage('home')">Home</button>
+  <button data-page="trending" onclick="showPage('trending')">Trending</button>
+  <button data-page="new" onclick="showPage('new')">New</button>
+  <button data-page="movies" onclick="showPage('movies')">Movies</button>
+  <button data-page="rwanda" onclick="showPage('rwanda')">Rwanda 🇷🇼</button>
+  <button data-page="series" onclick="showPage('series')">Series</button>
+  <button data-page="tv" onclick="showPage('tv')">TV Shows</button>
+  <button data-page="stars" onclick="showPage('stars')">Celebrities</button>
+  <button data-page="music" onclick="showPage('music')">Music</button>
+  <button data-page="football" onclick="showPage('football')">Football</button>
+  <button data-page="videos" onclick="showPage('videos')">YouTube</button>
+  <button data-page="news" onclick="showPage('news')">News</button>
+  <button data-page="favourites" onclick="showPage('favourites')">♥ Saved</button>
+  <button data-page="account" onclick="showPage('account')">Account</button>
+  <button data-page="subscription" onclick="showPage('subscription')">Premium</button>
+  <button data-page="about" onclick="showPage('about')">About</button>
+ </nav>
+</header>
+<main>
+
+<section class="page active" id="home">
+
+ <div class="cinema-heading">
+  <div class="cinema-label">ƙîçķ-ŭp ENTERTAINMENT</div>
+  <h1>Discover your next favourite.</h1>
+  <p>Explore movies, series, celebrities, music and entertainment from Rwanda and around the world.</p>
+  <div class="toolbar">
+   <button class="chip" onclick="showPage('movies')">Explore movies</button>
+   <button class="chip" onclick="showPage('rwanda')">Rwanda 🇷🇼</button>
+   <button class="chip" onclick="showPage('series')">Explore series</button>
+  </div>
+ </div>
+
+ <div class="notice">Discover stories, explore famous personalities and find your next entertainment favourite.</div>
+
+ <div class="section-heading">
+  <h2>🔥 Trending movies</h2>
+  <button class="view-all" onclick="showPage('trending')">View all →</button>
+ </div>
+ <div class="rail movie-rail" id="homeTrending"></div>
+
+ <div class="section-heading">
+  <h2>✨ Newer movies</h2>
+  <button class="view-all" onclick="showPage('new')">View all →</button>
+ </div>
+ <div class="rail movie-rail" id="homeNew"></div>
+
+ <h2>🎬 Action movies</h2>
+ <div class="rail movie-rail" id="homeAction"></div>
+
+ <h2>❤️ Romance movies</h2>
+ <div class="rail movie-rail" id="homeRomance"></div>
+
+ <h2>🕵️ Thriller movies</h2>
+ <div class="rail movie-rail" id="homeThriller"></div>
+
+ <div class="section-heading">
+  <h2>🇷🇼 Rwanda (Agasobanuye)</h2>
+  <button class="view-all" onclick="showPage('rwanda')">Explore →</button>
+ </div>
+ <div class="rail movie-rail" id="homeRwanda"></div>
+
+ <div class="section-heading">
+  <h2>📺 Popular series</h2>
+  <button class="view-all" onclick="showPage('series')">View all →</button>
+ </div>
+ <div class="rail movie-rail" id="homeSeries"></div>
+
+ <div class="section-heading">
+  <h2>⭐ Famous personalities</h2>
+  <button class="view-all" onclick="showPage('stars')">View all →</button>
+ </div>
+ <div class="rail" id="homeStars"></div>
+
+ <div class="section-heading">
+  <h2>🎵 Music artists</h2>
+  <button class="view-all" onclick="showPage('music')">View all →</button>
+ </div>
+ <div class="rail" id="homeMusic"></div>
+
+</section>
+
+<section class="page" id="trending"><div class="hero"><h1>🔥 Trending Entertainment</h1><p>Popular titles and personalities to explore.</p></div><div class="grid" id="trendingList"></div></section>
+<section class="page" id="new"><div class="hero"><h1>✨ New Releases</h1><p>Explore newer additions to our discovery collection.</p></div><div class="grid" id="newList"></div></section>
+
+<section class="page" id="movies">
+ <div class="hero"><h1>🎬 Movies Universe</h1><p>Discover films, stories, casts, directors and production information.</p></div>
+ <div class="toolbar" id="movieFilters">
+  <button class="chip active" onclick="filterMovies('All',this)">All</button>
+  <button class="chip" onclick="filterMovies('Action',this)">Action</button>
+  <button class="chip" onclick="filterMovies('Romance',this)">Romance</button>
+  <button class="chip" onclick="filterMovies('Thriller',this)">Thriller</button>
+  <button class="chip" onclick="filterMovies('Science Fiction',this)">Sci-Fi</button>
+  <button class="chip" onclick="filterMovies('Drama',this)">Drama</button>
+  <button class="chip" onclick="filterMovies('Animation',this)">Animation</button>
+  <button class="chip" onclick="filterMovies('Adventure',this)">Adventure</button>
+ </div>
+ <div class="grid" id="movieList"></div>
+</section>
+
+<section class="page" id="rwanda">
+ <div class="hero"><h1>🇷🇼 Rwanda (Agasobanuye)</h1><p>Discover Rwandan entertainment and dubbed films.</p></div>
+ <div class="notice">This section is ready for authorised Agasobanuye titles and official video links. No film library or video rights are automatically supplied by this demo.</div>
+ <div class="grid" id="rwandaList"></div>
+</section>
+
+<section class="page" id="series"><div class="hero"><h1>📺 Series</h1><p>Explore television and streaming series.</p></div><div class="grid" id="seriesList"></div></section>
+<section class="page" id="tv"><div class="hero"><h1>📺 TV Shows</h1><p>Explore documentaries, programmes and television.</p></div><div class="grid" id="tvList"></div></section>
+<section class="page" id="stars"><div class="hero"><h1>⭐ Celebrity World</h1><p>Biographies, careers and achievements.</p></div><div class="grid" id="starList"></div></section>
+<section class="page" id="music"><div class="hero"><h1>🎵 Music Universe</h1><p>Discover influential singers and musicians.</p></div><div class="grid" id="musicList"></div></section>
+<section class="page" id="football"><div class="hero"><h1>⚽ Football Personalities</h1><p>Discover famous footballers and their careers.</p></div><div class="grid" id="footballList"></div></section>
+
+<section class="page" id="videos">
+ <div class="hero"><h1>▶ YouTube Entertainment</h1><p>Explore entertainment videos using YouTube video IDs.</p></div>
+ <div class="panel">
+  <h3>Add a YouTube video</h3>
+  <input class="field" id="videoTitle" placeholder="Video title">
+  <input class="field" id="videoId" placeholder="YouTube video ID or URL">
+  <button class="primary" onclick="addVideo()">Add video</button>
+  <p class="notice">Only add videos you have permission to share. YouTube playback is provided by YouTube.</p>
+ </div>
+ <h2>Entertainment Videos</h2>
+ <div class="video-grid" id="videoList"></div>
+</section>
+
+<section class="page" id="news"><div class="hero"><h1>📰 Entertainment News</h1><p>Visit established publications for current stories.</p></div><div id="newsList"></div></section>
+<section class="page" id="favourites"><div class="hero"><h1>♥ Your Favourites</h1><p>Your saved entertainment collection.</p></div><div class="grid" id="favouriteList"></div></section>
+
+<section class="page" id="account">
+ <div class="hero"><h1>👤 Your Account</h1><p>Create a local profile for this device.</p></div>
+ <div class="panel">
+  <img id="profilePreview" class="avatar" alt="Profile picture">
+  <h3>Profile details</h3>
+  <label>Profile picture</label>
+  <input class="field" type="file" id="profileImage" accept="image/*" onchange="previewProfile(event)">
+  <label>Your name</label>
+  <input class="field" id="profileName" placeholder="Your name">
+  <label>Username</label>
+  <input class="field" id="profileUsername" placeholder="@username">
+  <button class="primary" onclick="saveProfile()">Save profile</button>
+  <p id="profileMessage" class="notice">Your profile is stored locally on this browser.</p>
+ </div>
+ <div class="feature-grid">
+  <div class="panel"><h3>Movies watched</h3><p id="watchedCount">0</p></div>
+  <div class="panel"><h3>Saved favourites</h3><p id="savedCount">0</p></div>
+  <div class="panel"><h3>Current plan</h3><p id="currentPlan">Free</p></div>
+ </div>
+ <h2>Viewing history</h2>
+ <div class="grid" id="historyList"></div>
+</section>
+
+<section class="page" id="subscription">
+ <div class="hero"><h1>✦ ƙîçķ-ŭp Premium</h1><p>Choose how you want to enjoy the entertainment discovery experience.</p></div>
+ <div class="plan-grid">
+  <div class="panel">
+   <h2>Free</h2>
+   <p>Explore entertainment discovery, read biographies, save favourites and view supported videos.</p>
+   <button class="primary" onclick="choosePlan('Free')">Use Free</button>
+  </div>
+  <div class="panel">
+   <h2>Premium</h2>
+   <p>Premium membership is being prepared. Payment and paid access are not active yet.</p>
+   <button class="primary" disabled style="opacity:.5">Coming soon</button>
+  </div>
+ </div>
+ <p class="notice">No payment will be taken. Selecting Free only changes the plan label stored on this device.</p>
+</section>
+
+<section class="page" id="about">
+ <div class="hero"><h1>About ƙîçķ-ŭp</h1><p>Your entertainment world.</p></div>
+ <div class="panel">
+  <h2>Our Story</h2>
+  <p>ƙîçķ-ŭp Entertainment World brings together movie discovery, biographies, television, music, sports personalities and entertainment links.</p>
+  <h2>Privacy</h2>
+  <p>This version stores profile information, favourites, viewing history and added video IDs in this browser using local storage. It does not create online accounts or synchronise information with Supabase.</p>
+  <h2>Content</h2>
+  <p>Images are requested from Wikipedia when available. YouTube embeds are served by YouTube. Use authorised sources for films and other copyrighted content.</p>
+ </div>
+</section>
+
+</main>
+<footer><strong>ƙîçķ-ŭp ✦</strong><br>Entertainment World<br>© 2026 ƙîçķ-ŭp</footer>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modalbox">
+  <button class="close" onclick="closeModal()">✕</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
