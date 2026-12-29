@@ -1261,12 +1261,14 @@ renderNews();
 /*
   IMPORTANT:
   Use your existing Supabase project URL and
-  publishable key. Never put a service_role key
-  in website code.
-*/
+  publishable key. Never put a service_roleconst SUPABASE_URL = "https://qppzalgmxewuddxblmlz.supabase.co";
 
-const SUPABASE_URL="https://qppzalgmxewuddxblmlz.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BKsfvK3UfjqtvRptaghGGA_sdELamOp";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 const STORAGE_BUCKET="entertainment-media";
 
 let supabaseClient=null;
